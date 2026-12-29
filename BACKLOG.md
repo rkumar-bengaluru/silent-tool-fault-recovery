@@ -6,6 +6,13 @@ All five get done, one at a time, in this order. Each item ends with a review be
 - Create branch `study-2` from `main` and commit this backlog as `BACKLOG.md`, with a status per item.
 - Study 1 stays frozen: its splits, configs, `results.json` and `PREREGISTRATION.md` don't change.
 
+**What the reader asked for, and what satisfies it** (check this list before each final run and before sending the paper)
+- (1) Trigger held fixed; say nothing, the fault type, or what differs from the expected state: item 2, messages `silent`, `fault_type`, `diff`, plus study 1's `generic`. His prediction is about the *smaller* models, so all four messages also run on 4B.
+- (2) Qwen 4B/8B/14B/30B, does repair scale with capability: item 3. 32B replaces 30B; tell him why.
+- (3) Gemma or Llama: item 4.
+- (4) A second frontier model with several seeds: item 5, at least 3 seeds, and the same for Haiku.
+- (5) 15-20 templates, so study 1's result is more robust: item 1 has 18. **The final runs must therefore repeat study 1's three primary comparisons**, not only compare messages.
+
 **1. More task templates (suggestion 5)** — status: done (2026-12-29)
 - Grow from 6 to 18 templates in `stfr/tasks.py`, with at least 6 using a transfer or create (only 2 do now), so partial writes are properly tested.
 - Generate new splits `dev2` and sealed `testC`. `testB` can't serve: it has the same 6 templates.
@@ -18,6 +25,9 @@ All five get done, one at a time, in this order. Each item ends with a review be
 - Fix the trigger to `on_readback` and vary only the message: silent, current generic NOTICE, fault type, expected vs actual state.
 - Work out the fault type from the read-back difference, never from the injected label, which a real system wouldn't have. False alarms on delayed writes then get a realistic wrong message.
 - Try the wording on `dev2` only, then freeze it.
+- The final configs have 7 arms: the four messages, plus `never`, `on_contract` and `readback_contract` with the generic message. The last three repeat study 1's P1-P3 on 18 templates. They cost about 3% more model episodes, because they share almost every episode with the message arms.
+- Partial writes exist in only 8 of the 18 templates, so report that number next to their result.
+- Our fault type comes from read-back and gives no advice on what to do. The related paper's condition used the injected kind and added guidance. State both differences.
 - Write `PREREGISTRATION-2.md` for approval: hypotheses, primary tests, models, seeds, and power at 18 templates.
 - Done when: it is approved and committed, and the Qwen3-8B final run on `testC` is complete.
 
