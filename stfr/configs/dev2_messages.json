@@ -1,0 +1,41 @@
+{
+  "model": "qwen3:8b-q8_0",
+  "provider": "ollama",
+  "split": "dev2",
+  "task_limit": null,
+  "faults": [
+    "silent_drop",
+    "silent_wrong",
+    "silent_partial",
+    "delayed"
+  ],
+  "arms": [
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "silent"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "generic"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "fault_type"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "diff"
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "threshold": 0.9,
+  "max_steps": 15,
+  "est_usd_per_episode": 0.0,
+  "frozen": false
+}

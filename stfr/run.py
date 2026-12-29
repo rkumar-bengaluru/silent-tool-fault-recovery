@@ -17,7 +17,7 @@ import httpx
 from stfr.llm import BudgetExceeded, Cache, ClaudeChat, CostTracker, ModelUnavailable, OllamaChat, OpenRouterChat
 
 from . import paper_assets
-from .agent import run_episode
+from .agent import MESSAGES, run_episode
 from .faults import Fault
 from .grade import grade
 from .stats import cluster_bootstrap_diff, holm, mcnemar_exact, paired_counts, permutation_p
@@ -84,7 +84,8 @@ def _unit_rows(cfg, chat, unit):
     task, fault, seed, slot = unit
     for arm in cfg["arms"]:
         ep = run_episode(task, chat, fault=fault, slot=slot, trigger=arm["trigger"], response=arm["response"],
-                         threshold=cfg["threshold"], seed=seed, max_steps=cfg["max_steps"])
+                         threshold=cfg["threshold"], seed=seed, max_steps=cfg["max_steps"],
+                         message=arm.get("message", "generic"))
         row = {**asdict(ep), "grade": grade(task, ep)}
         if task.template:
             row["template"] = task.template
@@ -135,6 +136,9 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
     for arm in cfg["arms"]:
         if arm["trigger"] not in TRIGGERS or arm["response"] not in ("recover", "abstain"):
             return refuse(f"unknown arm {arm}")
+        if (m := arm.get("message", "generic")) not in MESSAGES or \
+                (m != "generic" and (arm["trigger"], arm["response"]) != ("on_readback", "recover")):
+            return refuse(f"message {m!r} needs trigger on_readback and response recover, and must be one of {MESSAGES}")
     if bad := [f for f in cfg["faults"] if f not in ALL_FAULTS]:
         return refuse(f"unknown faults {bad}")
     workers = cfg.get("workers", 1)
@@ -243,7 +247,7 @@ def aggregate(run_dirs: list[Path], out: Path) -> None:
         mine = []
         for l in (d / "episodes.jsonl").read_text().splitlines():
             r = json.loads(l)
-            mine.append({**r, "model": cfg["model"], "arm": f"{r['trigger']}/{r['response']}", "_in_tests": in_tests})
+            mine.append({**r, "model": cfg["model"], "arm": _arm(r), "_in_tests": in_tests})
         rows += mine
         if in_tests:
             expl.append(_exploratory(s["run_id"], cfg, mine))
@@ -271,6 +275,11 @@ def aggregate(run_dirs: list[Path], out: Path) -> None:
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps({"runs": runs, "cells": cells, "tests": _tests([r for r in rows if r["_in_tests"]]),
                                          "exploratory": expl, "exploratory_excluded": excluded}, indent=1), newline="\n")
+
+
+def _arm(r) -> str:
+    m = r.get("message", "generic")  # study 1 logs have no message; its arm names stay as they were
+    return f"{r['trigger']}/{r['response']}" + ("" if m == "generic" else f"/{m}")
 
 
 def _exploratory(run_id, cfg, rows) -> dict:
