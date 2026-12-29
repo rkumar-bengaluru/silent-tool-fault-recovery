@@ -19,15 +19,17 @@ def paired_counts(base: list[bool], arm: list[bool]) -> tuple[int, int]:
 
 
 def _task_diffs(rows: list[dict], arm: str, base: str) -> list[float]:
-    """Per-task mean success(arm) - success(base), sorted by task_id.
+    """Per-cluster mean success(arm) - success(base), sorted by cluster. The cluster is the row's "template"
+    when it has one (study 2), else its task_id (study 1).
 
     Rows pair on (task_id, seed) when a "seed" key is present, else on task_id; only pairs present in both
-    arms count. Each task's pairs average to one cluster difference, and clusters are resampled by task_id.
+    arms count. Each cluster's pairs average to one difference, and whole clusters are resampled.
     """
     by = {a: {(r["task_id"], r.get("seed")): r["success"] for r in rows if r["arm"] == a} for a in (arm, base)}
+    cluster = {r["task_id"]: r.get("template") or r["task_id"] for r in rows}
     per = defaultdict(list)
     for k in by[arm].keys() & by[base].keys():
-        per[k[0]].append(int(by[arm][k]) - int(by[base][k]))
+        per[cluster[k[0]]].append(int(by[arm][k]) - int(by[base][k]))
     diffs = [sum(v) / len(v) for _, v in sorted(per.items())]
     if not diffs:
         raise ValueError("no paired rows")
@@ -35,7 +37,7 @@ def _task_diffs(rows: list[dict], arm: str, base: str) -> list[float]:
 
 
 def cluster_bootstrap_diff(rows: list[dict], arm: str, base: str, *, n=10_000, seed=0) -> tuple[float, float, float]:
-    """Mean success(arm) - success(base) with a 95% percentile CI, resampling tasks (pairing: see _task_diffs)."""
+    """Mean success(arm) - success(base) with a 95% percentile CI, resampling clusters (pairing: see _task_diffs)."""
     diffs = _task_diffs(rows, arm, base)
     rng = random.Random(seed)
     means = sorted(sum(rng.choices(diffs, k=len(diffs))) / len(diffs) for _ in range(n))
@@ -43,7 +45,7 @@ def cluster_bootstrap_diff(rows: list[dict], arm: str, base: str, *, n=10_000, s
 
 
 def permutation_p(rows: list[dict], arm: str, base: str, *, n=10_000, seed=0) -> float:
-    """Two-sided sign-flip permutation test on the per-task mean differences."""
+    """Two-sided sign-flip permutation test on the per-cluster mean differences."""
     diffs = _task_diffs(rows, arm, base)
     if not any(diffs):
         return 1.0

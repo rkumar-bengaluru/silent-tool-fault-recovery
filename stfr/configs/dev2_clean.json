@@ -1,0 +1,23 @@
+{
+  "model": "qwen3:8b-q4_K_M",
+  "provider": "ollama",
+  "split": "dev2",
+  "task_limit": null,
+  "faults": [
+    "clean"
+  ],
+  "arms": [
+    {
+      "trigger": "never",
+      "response": "recover"
+    }
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "threshold": 0.9,
+  "max_steps": 15,
+  "est_usd_per_episode": 0.0,
+  "frozen": false
+}
