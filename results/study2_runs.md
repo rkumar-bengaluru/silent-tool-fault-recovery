@@ -20,3 +20,21 @@ One entry per run. The run directories are in `results/runs/` (not in git; to be
 - Purpose: clean success per template on `dev2` with 14B; 10 episodes at once
 - Commit, model and endpoint: as in the pilot above; all 460 paid calls answered by DeepInfra
 - Result: complete, 100/108 succeeded, 70 s, $0.041. No template at 0/6; 15 of 18 at 6/6. Below 6/6: cancel_order 2, discount 4, price_match 4
+
+## dev-qwen3_8b-q8_0-20261229T144850700282Z
+- Purpose: item 2 message wording test on `dev2`; 4 messages, the 4 faults that trigger read-back, seed 0 (config `stfr/configs/dev2_messages.json`)
+- Commit: `340a1ac`, `stfr/` unmodified
+- Machine: Apple M5, 24 GB, macOS 26.6.2; Ollama 0.40.1, llamacpp runner, context 4096 (Ollama's default)
+- Model: `qwen3:8b-q8_0` (8-bit), digest `e56358ca25dd14db6853a9f68a92d717aaa6f0a94250a72d1a0f3d86a9f30130`
+- Result: complete, 744/744, 13,572 s, $0. Successes, silent / generic / fault_type / diff:
+
+  | Fault | n | As graded | Wrong-format "done" accepted |
+  |---|---|---|---|
+  | silent_drop | 54 | 1 / 14 / 45 / 42 | 1 / 18 / 51 / 49 |
+  | silent_wrong | 54 | 0 / 0 / 3 / 11 | 0 / 0 / 5 / 19 |
+  | silent_partial | 24 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+  | delayed | 54 | 52 / 24 / 29 / 31 | 52 / 42 / 40 / 37 |
+
+- Parse failures: 128 episodes (generic 58, fault_type 32, diff 38, silent 0). In all 128 the agent reported completion as `"tool": "done"` or similar instead of `"done": true`. The last column regrades them on their final state as if they had finished; it is a post-hoc check, not a rerun
+- Partial writes: never repaired. A common reply was to send the same transfer again, which debits the sender twice; the tools do allow a repair (`update_field` on the balance)
+- 4 of 216 silent_wrong episodes never had the fault applied; they are counted as graded
