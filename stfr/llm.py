@@ -1,7 +1,9 @@
 import hashlib
 import json
 import os
+import threading
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -27,6 +29,13 @@ class Reply:
     cached: bool = False
 
 
+def _write_atomic(p: Path, text: str) -> None:
+    """Other threads see the old file or the new one, never a partial one."""
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, p)
+
+
 def cache_key(request: dict) -> str:
     return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
 
@@ -45,7 +54,7 @@ class Cache:
     def put(self, key: str, value: dict) -> None:
         p = self._path(key)
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(value))
+        _write_atomic(p, json.dumps(value))
 
 
 class CostTracker:
@@ -53,6 +62,7 @@ class CostTracker:
     def __init__(self, path: Path, warn_at: float = 40.0, stop_at: float = 50.0):
         self.path, self.warn_at, self.stop_at = Path(path), warn_at, stop_at
         self._reserved: dict[str, float] = {}
+        self._lock = threading.Lock()
 
     def _entries(self) -> list[dict]:
         return json.loads(self.path.read_text()) if self.path.exists() else []
@@ -61,12 +71,17 @@ class CostTracker:
         return sum(e["usd"] for e in self._entries())
 
     def charge(self, usd: float, run_id: str) -> None:
-        entries, before = self._entries(), self.spent()
-        entries.append({"run_id": run_id, "usd": usd, "t": time.time()})
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(entries, indent=1))
+        with self._lock:
+            entries = self._entries()
+            before = sum(e["usd"] for e in entries)
+            mine = next((e for e in entries if e["run_id"] == run_id), None)
+            if mine is None:  # one entry per run, so the file stays small over thousands of calls
+                entries.append(mine := {"run_id": run_id, "usd": 0.0})
+            mine.update(usd=mine["usd"] + usd, t=time.time())
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            _write_atomic(self.path, json.dumps(entries, indent=1))
         if before < self.warn_at <= before + usd:
-            print(f"WARNING: Claude spend ${before + usd:.2f} crossed ${self.warn_at:.2f} (hard stop ${self.stop_at:.2f})")
+            print(f"WARNING: API spend ${before + usd:.2f} crossed ${self.warn_at:.2f} (hard stop ${self.stop_at:.2f})")
 
     def reserve(self, usd: float, run_id: str) -> None:
         self._reserved[run_id] = usd
@@ -160,3 +175,69 @@ class ClaudeChat:
         self._last_cost = reply.cost_usd
         self.cache.put(key, {k: v for k, v in asdict(reply).items() if k != "cached"})
         return reply
+
+
+class OpenRouterChat:
+    """Thread-safe. `request` is the config's extra request body; it must lock one provider endpoint, because
+    OpenRouter otherwise moves between providers that serve the same model at different precisions."""
+    URL = "https://openrouter.ai/api/v1/chat/completions"
+
+    def __init__(self, model: str, *, request: dict, cache: Cache, tracker: CostTracker, run_id: str,
+                 final: bool = False, client: httpx.Client | None = None, sleep=time.sleep):
+        prov = request.get("provider", {})
+        if len(prov.get("only", [])) != 1 or prov.get("allow_fallbacks") is not False:
+            raise ValueError("request.provider needs exactly one 'only' endpoint and allow_fallbacks false")
+        if client is None:
+            if not (key := os.environ.get("OPENROUTER_API_KEY")):
+                raise ModelUnavailable("OPENROUTER_API_KEY is not set")
+            client = httpx.Client(timeout=300, headers={"Authorization": f"Bearer {key}"})
+        self.model, self.request, self.cache, self.tracker = model, request, cache, tracker
+        self.run_id, self.final, self.http, self.sleep = run_id, final, client, sleep
+        self.providers: Counter = Counter()  # who really served the paid calls, for the run's summary
+        self._last_cost = 0.01
+        self._locks: dict[str, threading.Lock] = {}
+
+    def chat(self, messages: list[dict], *, seed: int, temperature: float = 0.7) -> Reply:
+        body = {"max_tokens": 1024, "response_format": {"type": "json_object"}, **self.request,
+                "model": self.model, "messages": messages, "seed": seed, "temperature": temperature}
+        key = cache_key(body)
+        # Episodes share prefixes: the second thread to need a reply waits for it instead of buying another one.
+        with self._locks.setdefault(key, threading.Lock()):
+            if hit := self.cache.get(key):
+                return Reply(**hit, cached=True)
+            # shortcut: calls in flight are not held against the cap, so it can be passed by one call per worker
+            self.tracker.check(self._last_cost, reservation_id=self.run_id if self.final else None)
+            d = self._post(body)
+            u = d["usage"]
+            reply = Reply(d["choices"][0]["message"].get("content") or "", u["prompt_tokens"], u["completion_tokens"],
+                          u["cost"])
+            self.tracker.charge(reply.cost_usd, self.run_id)
+            self._last_cost = reply.cost_usd
+            self.cache.put(key, {k: v for k, v in asdict(reply).items() if k != "cached"})
+            self.providers[str(d.get("provider"))] += 1
+            return reply
+
+    def _post(self, body: dict) -> dict:
+        for delay in (2, 8, 30, 60, None):
+            wait = 0.0
+            try:
+                resp = self.http.post(self.URL, json=body)
+                d = resp.json()
+            except (httpx.TransportError, ValueError) as e:
+                err = repr(e)
+            else:
+                choice = (d.get("choices") or [{}])[0]
+                error = d.get("error") or choice.get("error")
+                if resp.status_code == 200 and not error and "message" in choice:
+                    return d
+                code = (error or {}).get("code", resp.status_code)  # an upstream failure can arrive inside a 200
+                err = f"HTTP {resp.status_code}, code {code}: {(error or {}).get('message', 'no reply')}"
+                if code in (400, 401, 402, 403, 404):  # bad request, key, credit or model: retrying cannot help
+                    raise ModelUnavailable(f"OpenRouter refused: {err}")
+                try:
+                    wait = min(float(resp.headers.get("Retry-After", 0)), 300.0)
+                except ValueError:
+                    pass
+            if delay is None:
+                raise ModelUnavailable(f"OpenRouter failed after 4 retries: {err}")
+            self.sleep(max(delay, wait))

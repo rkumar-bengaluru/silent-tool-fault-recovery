@@ -7,13 +7,14 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
 
-from stfr.llm import BudgetExceeded, Cache, ClaudeChat, CostTracker, ModelUnavailable, OllamaChat
+from stfr.llm import BudgetExceeded, Cache, ClaudeChat, CostTracker, ModelUnavailable, OllamaChat, OpenRouterChat
 
 from . import paper_assets
 from .agent import run_episode
@@ -42,6 +43,8 @@ def _safe(model: str) -> str:
 def default_chat(cfg, *, cache, tracker, run_id, final):
     if cfg["provider"] == "claude":
         return ClaudeChat(cfg["model"], cache=cache, tracker=tracker, run_id=run_id, final=final)
+    if cfg["provider"] == "openrouter":
+        return OpenRouterChat(cfg["model"], request=cfg["request"], cache=cache, tracker=tracker, run_id=run_id, final=final)
     url = "http://localhost:11434"
     try:  # cheap availability probe: the server answers and lists the model
         tags = httpx.get(f"{url}/api/tags", timeout=5).json()
@@ -74,6 +77,30 @@ def _episodes(cfg, tasks, seeds):
 
 def _n_episodes(cfg, n_tasks, seeds=None):
     return n_tasks * len(cfg["faults"]) * len(cfg["arms"]) * len(seeds if seeds is not None else cfg["seeds"])
+
+
+def _unit_rows(cfg, chat, unit):
+    """One (task, fault, seed) in every arm, in order: later arms reuse the cached replies of the shared prefix."""
+    task, fault, seed, slot = unit
+    for arm in cfg["arms"]:
+        ep = run_episode(task, chat, fault=fault, slot=slot, trigger=arm["trigger"], response=arm["response"],
+                         threshold=cfg["threshold"], seed=seed, max_steps=cfg["max_steps"])
+        row = {**asdict(ep), "grade": grade(task, ep)}
+        if task.template:
+            row["template"] = task.template
+        usd = row.pop("cost_usd")  # differs between a first run and a cached rerun; the total is in summary.json
+        yield row, usd
+
+
+def _run_units(cfg, chat, units, workers):
+    """(row, cost) of every episode, in the same order for any number of workers."""
+    if workers == 1:
+        for u in units:
+            yield from _unit_rows(cfg, chat, u)
+        return
+    with ThreadPoolExecutor(workers) as pool:  # map cancels the queued units if one raises
+        for rows in pool.map(lambda u: list(_unit_rows(cfg, chat, u)), units):
+            yield from rows
 
 
 def main(argv=None, chat_factory=None, git_status=None) -> int:
@@ -110,6 +137,9 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
             return refuse(f"unknown arm {arm}")
     if bad := [f for f in cfg["faults"] if f not in ALL_FAULTS]:
         return refuse(f"unknown faults {bad}")
+    workers = cfg.get("workers", 1)
+    if workers != 1 and cfg["provider"] != "openrouter":  # the other clients are not thread-safe
+        return refuse("workers > 1 is only for provider openrouter")
     final = a.mode == "final"
     lock = res / f"final_{cfg['split']}_{_safe(cfg['model'])}.lock"
     est = cfg.get("est_usd_per_episode", 0.0)
@@ -121,8 +151,8 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
             return refuse("config must be stfr/configs/frozen*.json")
         if cfg["split"] not in SEALED:
             return refuse("final runs only on a sealed test split")
-        if cfg["provider"] == "claude" and not est > 0:
-            return refuse("a Claude final run needs est_usd_per_episode > 0 to reserve")
+        if cfg["provider"] != "ollama" and not est > 0:
+            return refuse("a paid final run needs est_usd_per_episode > 0 to reserve")
         if (git_status or _git_dirty)():
             return refuse("stfr/ has uncommitted changes (or git status failed)")
         if lock.exists():
@@ -161,21 +191,17 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
     skipped, n, code, err, cost, t0 = defaultdict(int), 0, 0, None, 0.0, time.time()
     try:
         with open(out / "episodes.jsonl", "w", newline="\n") as fh:
-            for task, fault, seed, slot in _episodes(cfg, tasks, seeds):
-                if slot is None:  # skipped for every arm so the design stays matched
-                    skipped[fault.value] += 1
-                    continue
-                for arm in cfg["arms"]:
-                    ep = run_episode(task, chat, fault=fault, slot=slot, trigger=arm["trigger"], response=arm["response"],
-                                     threshold=cfg["threshold"], seed=seed, max_steps=cfg["max_steps"])
-                    cost += ep.cost_usd
-                    n += 1
-                    row = {**asdict(ep), "grade": grade(task, ep)}
-                    if task.template:
-                        row["template"] = task.template
-                    row.pop("cost_usd")  # differs between a first run and a cached rerun; the total is in summary.json
-                    fh.write(json.dumps(row, sort_keys=True) + "\n")
-                    fh.flush()
+            units = []
+            for unit in _episodes(cfg, tasks, seeds):
+                if unit[3] is None:  # skipped for every arm so the design stays matched
+                    skipped[unit[1].value] += 1
+                else:
+                    units.append(unit)
+            for row, usd in _run_units(cfg, chat, units, workers):
+                cost += usd
+                n += 1
+                fh.write(json.dumps(row, sort_keys=True) + "\n")
+                fh.flush()
     except BudgetExceeded as e:
         code, err = 3, f"BudgetExceeded: {e}"
     except ModelUnavailable as e:
@@ -190,6 +216,8 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
         secs = time.time() - t0
         summ = {"run_id": run_id, "mode": a.mode, "model": cfg["model"], "complete": err is None, "episodes": n,
                 "skipped_pairs": dict(skipped), "cost_usd": cost, "seconds": secs}
+        if getattr(chat, "providers", None):
+            summ["providers"] = dict(chat.providers)
         if err:
             summ["error"] = err
             print(f"STOPPED: {err}", file=sys.stderr)
