@@ -20,7 +20,7 @@ from .agent import run_episode
 from .faults import Fault
 from .grade import grade
 from .stats import cluster_bootstrap_diff, holm, mcnemar_exact, paired_counts, permutation_p
-from .tasks import DATA, SealBroken, SealedSplit, fault_slot, load_split
+from .tasks import DATA, SEALED, SealBroken, SealedSplit, fault_slot, load_split
 from .triggers import TRIGGERS
 
 ROOT = Path(__file__).resolve().parent.parent  # repository root
@@ -119,7 +119,7 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
         cdir = (ROOT / "stfr" / "configs").resolve()
         if not (cfgp.resolve().parent == cdir and cfgp.name.startswith("frozen") and cfgp.suffix == ".json"):
             return refuse("config must be stfr/configs/frozen*.json")
-        if cfg["split"] not in ("testA", "testB"):
+        if cfg["split"] not in SEALED:
             return refuse("final runs only on a sealed test split")
         if cfg["provider"] == "claude" and not est > 0:
             return refuse("a Claude final run needs est_usd_per_episode > 0 to reserve")
@@ -130,8 +130,8 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
         dev_seeds = {s for p in cdir.glob("dev*.json") for s in json.loads(p.read_text())["seeds"]}
         if dev_seeds & set(seeds):
             return refuse(f"final seeds overlap dev seeds: {sorted(dev_seeds & set(seeds))}")
-    elif cfg["split"] != "dev":
-        return refuse("only the dev split may be used outside final mode")
+    elif cfg["split"] not in ("dev", "dev2"):
+        return refuse("only a dev split may be used outside final mode")
     run_id = f"{a.mode}-{_safe(cfg['model'])}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     tracker, cache = CostTracker(res / "cost.json"), Cache(res / "cache")
     try:
@@ -171,6 +171,8 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
                     cost += ep.cost_usd
                     n += 1
                     row = {**asdict(ep), "grade": grade(task, ep)}
+                    if task.template:
+                        row["template"] = task.template
                     row.pop("cost_usd")  # differs between a first run and a cached rerun; the total is in summary.json
                     fh.write(json.dumps(row, sort_keys=True) + "\n")
                     fh.flush()
@@ -281,8 +283,8 @@ def _tests(rows, model=PRIMARY_MODEL) -> list[dict]:
         raise ValueError("duplicate (task, fault, seed, arm) episodes: runs overlap")
     tests = []
     for c in PRIMARY:
-        # pair on (task, fault, seed); the bootstrap clusters on task_id
-        sel = [{"task_id": r["task_id"], "seed": (r["fault"], r["seed"]), "arm": r["arm"], "success": r["grade"]["success"]}
+        # pair on (task, fault, seed); the statistics cluster on template (study 2) or task_id (study 1)
+        sel = [{"task_id": r["task_id"], "template": r.get("template"), "seed": (r["fault"], r["seed"]), "arm": r["arm"], "success": r["grade"]["success"]}
                for r in rows if r["fault"] in c["faults"] and r["arm"] in (c["arm"], c["base"])]
         pa = {(r["task_id"], r["seed"]): r["success"] for r in sel if r["arm"] == c["arm"]}
         pb = {(r["task_id"], r["seed"]): r["success"] for r in sel if r["arm"] == c["base"]}

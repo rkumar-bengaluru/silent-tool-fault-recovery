@@ -1,9 +1,13 @@
 import json
+from pathlib import Path
 
 import pytest
 
-from stfr import tasks
+from stfr import stats, tasks
+from stfr.agent import Episode
+from stfr.contracts import check_contract
 from stfr.faults import Fault, _eligible
+from stfr.grade import grade
 from stfr.svc import TOOLS, Service
 from stfr.tasks import SealBroken, SealedSplit, fault_slot, generate
 
@@ -104,3 +108,73 @@ def test_splits_disjoint(splits):
     dev = {key(t) for t in tasks.load_split("dev")}
     for n in ("testA", "testB"):
         assert not dev & {key(t) for t in tasks.load_split(n, allow_sealed=True)}
+
+
+# --- study 2 ---
+S2 = [s for r in tasks.SPLITS2.values() for s in r]
+
+
+def _run_ref(t):
+    s = Service(t.initial)
+    snaps = [s.snapshot()]
+    for st in t.ref_steps:
+        assert check_contract(st["tool"], st["args"], s.call(st["tool"], st["args"])) is None
+        snaps.append(s.snapshot())
+    return snaps
+
+
+@pytest.mark.parametrize("seed", S2)
+def test_study2_reference_passes_the_grader(seed):
+    t = tasks.generate2(seed)
+    snaps = _run_ref(t)
+    for st, a, b in zip(t.ref_steps, snaps, snaps[1:]):  # every write matters, so a dropped one is a real fault
+        assert (a != b) == (TOOLS[st["tool"]].kind == "write")
+    ep = Episode(t.id, "clean", "never", "recover", 0, "done", [], [], snaps[-1], 0, 0, 0.0, 0, False, None)
+    assert grade(t, ep)["success"]
+    ep.final_state = snaps[0]
+    assert not grade(t, ep)["success"]
+    assert 3 <= len(t.ref_steps) <= 6 and t.n_writes >= 2
+    assert "fault" not in t.prompt.lower()
+
+
+@pytest.mark.parametrize("seed", S2)
+def test_study2_every_fault_but_partial_has_a_slot(seed):
+    t = tasks.generate2(seed)
+    has_multi = any(st["tool"] in ("transfer", "create_record") for st in t.ref_steps)
+    for f in Fault:
+        assert (fault_slot(t, f, 0) is not None) == (f != Fault.SILENT_PARTIAL or has_multi), f
+
+
+def test_study2_splits_are_balanced_over_templates():
+    assert len(set(tasks.TEMPLATES2)) == 18
+    for name, seeds in tasks.SPLITS2.items():
+        got = [tasks.generate2(s).template for s in seeds]
+        assert got == tasks.TEMPLATES2 * (len(seeds) // 18), name  # any prefix of 18k tasks is balanced too
+    partial = {t.template for t in map(tasks.generate2, S2) if fault_slot(t, Fault.SILENT_PARTIAL, 0) is not None}
+    assert len(partial) == 8
+
+
+def test_committed_splits_match_the_generators(splits):
+    repo = Path(tasks.__file__).parent / "data"
+    for f in ("dev.jsonl", "testA.jsonl", "testB.jsonl", "dev2.jsonl", "testC.jsonl", "SEALED.json"):
+        assert (splits / f).read_bytes() == (repo / f).read_bytes(), f
+    sealed = json.loads((repo / "SEALED.json").read_text())
+    assert sealed["testA"] == "9700deabf8056c1803b6602b4dd9d5cd170951f7ed817c4b968e76379f0a1c17"
+    assert sealed["testB"] == "ef6b1cd2a102ac475e9c27244ceb28c35f998f2544d15b58212fd29a3944fa26"
+
+
+def test_study2_splits_disjoint_and_sealed(splits):
+    with pytest.raises(SealedSplit):
+        tasks.load_split("testC")
+    key = lambda t: json.dumps([t.prompt, t.initial], sort_keys=True)  # noqa: E731
+    seen = [key(t) for n in ("dev", "testA", "testB", "dev2", "testC") for t in tasks.load_split(n, allow_sealed=True)]
+    assert len(seen) == len(set(seen))
+
+
+def test_statistics_cluster_by_template_when_present():
+    rows = [{"task_id": f"t{i}", "seed": 0, "arm": a, "success": a == "x" and i < 2, "template": "p" if i < 3 else "q"}
+            for i in range(4) for a in ("x", "y")]
+    assert stats._task_diffs(rows, "x", "y") == [2 / 3, 0.0]
+    for r in rows:
+        del r["template"]
+    assert stats._task_diffs(rows, "x", "y") == [1, 1, 0, 0]
