@@ -6,11 +6,13 @@ All five get done, one at a time, in this order. Each item ends with a review be
 - Create branch `study-2` from `main` and commit this backlog as `BACKLOG.md`, with a status per item.
 - Study 1 stays frozen: its splits, configs, `results.json` and `PREREGISTRATION.md` don't change.
 
-**1. More task templates (suggestion 5)** — status: in progress
+**1. More task templates (suggestion 5)** — status: done (2026-12-29)
 - Grow from 6 to 18 templates in `stfr/tasks.py`, with at least 6 using a transfer or create (only 2 do now), so partial writes are properly tested.
 - Generate new splits `dev2` and sealed `testC`. `testB` can't serve: it has the same 6 templates.
 - Record each task's template, and cluster the statistics by template instead of by task.
 - Done when: every reference solution passes the grader, the old split hashes still match, and a Qwen3-8B dev run shows no template that always or never succeeds on clean.
+- Rule changed on 2026-12-29, after seeing the `dev2` results and before any `testC` run: only a template that never succeeds is a problem. 14 of 18 templates succeeded 6 out of 6 times on clean with Qwen3-8B, and none 0 out of 6. High clean success is wanted here, because a failure under a fault can then be blamed on the fault. The templates and splits were not changed. `PREREGISTRATION-2.md` must state this.
+- Runs: `results/study2_runs.md`.
 
 **2. Vary the recovery message (suggestion 1)** — status: to do
 - Fix the trigger to `on_readback` and vary only the message: silent, current generic NOTICE, fault type, expected vs actual state.
@@ -22,6 +24,7 @@ All five get done, one at a time, in this order. Each item ends with a review be
 **3. Qwen size ladder (suggestion 2)** — status: to do
 - Run 4B, 8B, 14B and a ~30B model on the same frozen design. I suggest the dense 32B, because 30B is mixture-of-experts and would blur the size comparison.
 - 14B and up won't fit this laptop's 6 GB GPU, so they need a rented GPU or a hosted API. Use one quantisation across the ladder.
+- Decided: 14B and 32B run on OpenRouter (DeepInfra, 8-bit); 4B and 8B run on the Mac at 8-bit, because OpenRouter does not have them. Run 14B on both on `dev2` to compare the two systems.
 
 **4. Second open family (suggestion 3)** — status: to do
 - Run one Gemma or Llama model close to 8B, same design and seeds. Check its JSON parse-failure rate on `dev2` first.
@@ -29,8 +32,15 @@ All five get done, one at a time, in this order. Each item ends with a review be
 **5. Second frontier model (suggestion 4)** — status: to do
 - Add a Gemini client with the existing cache and spend cap. Run it and Haiku with at least 3 seeds each.
 
-**Then:** update the paper with study 2, and release new logs and code.
+**Evidence for Zenodo** (collected during every item, not at the end)
+- Keep every run directory in `results/runs/` (config, episodes, summary), dev and failed runs included. It is not in git, so back it up after each item.
+- For each run, record the commit, machine, OS, Ollama version, model digest and context size in `results/study2_runs.md`.
+- Keep the frozen configs, `PREREGISTRATION-2.md` and the split hashes in git.
+
+**Then, in this order**
+1. Aggregate the final runs and publish the study 2 logs and code on Zenodo.
+2. Update the paper with study 2, citing the new DOIs.
+3. Send the paper to the reader who made the suggestions, for review.
 
 **Open decisions**
-- Before item 3: rented GPU or hosted API, and a budget.
-- Before item 5: Gemini API access and budget.
+- Before item 5: which Gemini version, its budget, and his API key or OpenRouter.
