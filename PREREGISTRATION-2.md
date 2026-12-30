@@ -41,6 +41,7 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | Qwen3 4B | this Mac, Ollama | 8-bit | size ladder |
 | Qwen3 14B, 32B | OpenRouter, DeepInfra only | 8-bit | size ladder |
 | Llama 3.1 8B | OpenRouter, DeepInfra only | 8-bit | second open family |
+| Gemma 3 12B | OpenRouter, DeepInfra only | 16-bit | third open family |
 | Claude Haiku 5.5 | OpenRouter, Anthropic only | n/a | closed model, 3 seeds |
 | Gemini, version open | our own key | n/a | second closed model, 3 seeds |
 
@@ -48,6 +49,7 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 - **Gemini is decided last, on budget only.** Its design is fixed here. The version is committed to this file before its run, and the choice may not depend on the results of the other models. If it is not run, the paper says so.
 - Haiku is the small model of its family, so the paper does not claim results for the largest closed models.
 - No model is dropped because of its results.
+- **Why both Llama and Gemma.** The reader suggested one of them. Llama 3.1 8B came first, and on `dev2` it solved only 20 of 54 tasks with no fault (Qwen3 8B: 52), because it often used wrong record ids or made extra changes. A failure under a fault is then hard to blame on the fault. Gemma 3 12B was added on 2026-12-30 for that reason, before it had been run and before any `testC` run. Llama stays, because dropping it for a low score would be choosing results. Both are reported, whatever Gemma's score.
 
 ## Primary comparisons
 All tests are two-sided. "Writes" means dropped, wrong and partial writes, pooled.
@@ -132,9 +134,9 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 4. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
 
 ## Final runs
-- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
+- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same commit and config, and finished replies come from the cache. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $11 to $14 without Gemini: 14B $2.80, 32B $2.10, Llama $0.60, Haiku $5.70 to $8.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
+- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $12 to $16 without Gemini: 14B $2.80, 32B $2.10, Llama $0.60, Gemma $1.10 to $1.70, Haiku $5.70 to $8.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.

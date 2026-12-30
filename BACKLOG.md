@@ -39,6 +39,7 @@ All five get done, one at a time, in this order. Each item ends with a review be
 
 **4. Second open family (suggestion 3)** — status: to do
 - Run one Gemma or Llama model close to 8B, same design and seeds. Check its JSON parse-failure rate on `dev2` first.
+- Decided 2026-12-30: run both Llama 3.1 8B and Gemma 3 12B. Llama is weak even without faults (20 of 54 on `dev2`), but it stays, so that no model is dropped for its results.
 
 **5. Second frontier model (suggestion 4)** — status: to do
 - Add a Gemini client with the existing cache and spend cap. Run it and Haiku with at least 3 seeds each.
