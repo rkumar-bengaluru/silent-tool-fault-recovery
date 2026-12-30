@@ -67,7 +67,11 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
 - Commit: `3aaed53b54a3e305e8aac8c59c77af5ef8c53d48`, `stfr/` unmodified
 - Machine: as above. Model: `qwen3:4b-q8_0` (8-bit), digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`
 - First run `dev-qwen3_4b-q8_0-20261230T055022995734Z` (failed): stopped after 2,110 of 2,436 episodes and 5,434 s with a TypeError. A silent_wrong fault had written text into an account balance, and a later transfer from that account crashed the service. Fixed in `7288ea0a003eb349ab2a195e2d70fb66021624df`: the transfer now returns an error. The runs that finished never reached this case
-- Second run, after the fix, with the finished replies from the cache. Result: pending
+- Second run `dev-qwen3_4b-q8_0-20261230T072142481891Z`, commit `7288ea0`: complete, 2,436/2,436, 891 s with the finished replies from the cache, no parse failures. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 52 in every arm. loud (54): 49 in every arm
+  - silent_drop (54): 1 / 1 / 3 / 1 / 3 / 47 / 48. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 3 / 16. silent_partial (24): 0 in every arm
+  - silent_read (54): 36 / 38 / 38 / 36 / 36 / 36 / 36. delayed (54): 52 / 52 / 48 / 52 / 48 / 42 / 42
+- 939 of the 2,436 episodes ended with `"tool": "done"`. With those counted as failures, readback_contract vs never on delayed is -0.56 instead of -0.07
 
 ## dev-meta-llama_llama-3.1-8b-instruct-20261230T064304245488Z
 - Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_llama31_8b.json`), 10 workers
