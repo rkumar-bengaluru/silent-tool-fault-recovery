@@ -106,7 +106,7 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
   - silent_read (54): 35 / 45 / 45 / 35 / 35 / 35 / 35. delayed (54): 54 / 54 / 43 / 54 / 43 / 43 / 44
 
 ## dev-qwen_qwen3-14b-20261230T072650116576Z
-- Purpose: as above (config `stfr/configs/dev2_full_qwen3_14b.json`), top_p 0.95 and top_k 20, 5 workers. Commit: between `98167bf` and `f5f98e6`; `stfr/` code as in `7288ea0`
+- Purpose: as above (config `stfr/configs/dev2_full_qwen3_14b.json`), top_p 0.95 and top_k 20, 5 workers. Commit: `050621c`
 - Result: complete, 2,436/2,436, 1,157 s, $0.209, all 1,845 paid calls answered by DeepInfra (8-bit), every episode ended as done. Same order:
   - clean (54) and loud (54): 47 in every arm
   - silent_drop (54): 1 / 1 / 5 / 1 / 5 / 47 / 47. silent_wrong (54): 0 / 0 / 2 / 0 / 0 / 8 / 43. silent_partial (24): 0 in every arm
