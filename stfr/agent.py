@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from .faults import Fault, FaultyService
 from .svc import SCHEMAS, TOOLS, Service, ToolError
 from .tasks import Task
-from .triggers import TRIGGERS, Step, TriggerCtx
+from .triggers import TRIGGERS, Step, TriggerCtx, describe_mismatch
 
 _TOOL_LINES = "\n".join(f"- {t.name}({', '.join(t.params)})" for t in TOOLS.values())
 _COLLS = "\n".join(f"- {c}: {', '.join(f'{f}:{t.__name__}' for f, t in s.items())}" for c, s in SCHEMAS.items())
@@ -27,8 +27,25 @@ Write tools echo their effect: update_field returns the record after the write; 
 
 Reply with one JSON object only: {{"thought": str, "tool": str, "args": object, "confidence": number 0-1}} to call a tool, or {{"done": true, "summary": str}} when the task is complete.
 Each tool result comes back as "RESULT step <k>: <json>" or "ERROR step <k>: <msg>"."""
-NOTICE = ("NOTICE: a check flagged a possible problem with step {k} ({tool}). Its result may not match "
-          "the real state. Decide how to continue: you may re-read state, re-issue the call, or change your plan.")
+# Study 2 varies only the middle sentence, {info}; study 1's NOTICE is the "generic" message.
+_NOTICE = ("NOTICE: a check flagged a possible problem with step {k} ({tool}). {info} "
+           "Decide how to continue: you may re-read state, re-issue the call, or change your plan.")
+NOTICE = _NOTICE.replace("{info}", "Its result may not match the real state.")
+FAULT_TYPES = {"not_applied": "The write appears not to have been applied.",
+               "partly_applied": "The write appears to have been applied only in part.",
+               "wrong_field": "The write appears to have been applied to the wrong field."}
+MESSAGES = ("silent", "generic", "fault_type", "diff")
+
+
+def notice(message: str, step: Step, svc: FaultyService) -> str | None:
+    """The text sent after a flag, or None for "silent". "fault_type" and "diff" need a write flagged by read-back."""
+    if message == "silent":
+        return None
+    if message == "generic":
+        return NOTICE.format(k=step.index, tool=step.tool)
+    kind, diffs = describe_mismatch(step, svc)
+    info = FAULT_TYPES[kind] if message == "fault_type" else f"Reading back the state found: {diffs}."
+    return _NOTICE.format(k=step.index, tool=step.tool, info=info)
 
 
 @dataclass
@@ -49,6 +66,7 @@ class Episode:
     fault_applied: bool
     fault_applied_call: int | None
     fault_read_kind: str | None = None
+    message: str = "generic"
 
 
 def _parse(text: str) -> dict:
@@ -56,6 +74,8 @@ def _parse(text: str) -> dict:
     obj = json.loads(text[a:b + 1])
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
+    if obj.get("tool") == "done":  # study 2: a known slip for {"done": true}; study 1 counted it as an invalid action
+        obj["done"] = True
     if obj.get("done") is True:
         return obj
     if not isinstance(obj.get("tool"), str) or obj["tool"] not in TOOLS:
@@ -66,7 +86,7 @@ def _parse(text: str) -> dict:
 
 
 def run_episode(task: Task, chat, *, fault: Fault, slot: int, trigger: str, response: str,
-                threshold: float, seed: int, max_steps: int = 15) -> Episode:
+                threshold: float, seed: int, max_steps: int = 15, message: str = "generic") -> Episode:
     base = Service(task.initial)
     svc = FaultyService(base, fault, slot, f"{task.id}|{fault.value}|{seed}")
     ctx = TriggerCtx(svc, threshold, Counter())
@@ -109,12 +129,15 @@ def run_episode(task: Task, chat, *, fault: Fault, slot: int, trigger: str, resp
             err = str(e)
             msgs.append({"role": "user", "content": f"ERROR step {k}: {err}"})
         row.update(tool=tool, args=args, result=res, error=err, confidence=conf)
-        if TRIGGERS[trigger](Step(k, tool, args, res, err, conf, before), ctx):
+        step = Step(k, tool, args, res, err, conf, before)
+        if TRIGGERS[trigger](step, ctx):
             row["flagged"] = True
             flags.append(k)
             if response == "abstain":
                 status = "abstained"
                 break
-            msgs.append({"role": "user", "content": NOTICE.format(k=k, tool=tool)})
+            if (text := notice(message, step, svc)) is not None:
+                row["notice"] = text
+                msgs.append({"role": "user", "content": text})
     return Episode(task.id, fault.value, trigger, response, seed, status, steps, flags, base.snapshot(),
-                   tin, tout, cost, ctx.counters["readback_calls"], svc.applied, svc.applied_call, svc.read_kind)
+                   tin, tout, cost, ctx.counters["readback_calls"], svc.applied, svc.applied_call, svc.read_kind, message)

@@ -1,0 +1,36 @@
+{
+  "model": "qwen/qwen3-14b",
+  "provider": "openrouter",
+  "split": "dev2",
+  "task_limit": null,
+  "faults": [
+    "clean"
+  ],
+  "arms": [
+    {
+      "trigger": "never",
+      "response": "recover"
+    }
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "threshold": 0.9,
+  "max_steps": 15,
+  "est_usd_per_episode": 0.0006,
+  "frozen": false,
+  "workers": 10,
+  "request": {
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": false
+    }
+  }
+}

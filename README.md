@@ -44,7 +44,7 @@ stfr/                  the experiment (package; CLI `stfr`)
   grade.py, stats.py   grading; permutation test, Holm, task-cluster bootstrap
   run.py               CLI: pilot, dev, final, aggregate, assets
   paper_assets.py      results.json -> LaTeX macros, tables and figure data
-  llm.py               Ollama and Claude clients with a response cache and a spend cap
+  llm.py               Ollama, Claude and OpenRouter clients with a response cache and a spend cap
   configs/             dev configs and the three frozen configs used for the paper
   data/                dev, testA and testB task splits; SEALED.json holds their hashes
 tests/                 unit tests (pytest)
@@ -106,6 +106,14 @@ A final run refuses to start if `stfr/` has uncommitted changes, if its seeds ov
 if it already ran once (`results/final_<split>_<model>.lock`). Local sampling is not guaranteed to be
 bit-exact across machines and Ollama versions, so a re-run may give different episodes; the paper's
 episodes are the Zenodo logs. Use `stfr dev --config stfr/configs/dev.json` for development runs.
+
+**Models on OpenRouter** (study 2) need `OPENROUTER_API_KEY`, for example in a git-ignored `.env`:
+
+```
+uv run --env-file .env stfr pilot --config stfr/configs/dev2_clean_qwen3_14b.json
+```
+
+The config's `request` must lock one provider endpoint, and `workers` sets how many episodes run at once.
 
 ## Splits
 
