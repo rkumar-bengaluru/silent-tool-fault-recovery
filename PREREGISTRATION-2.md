@@ -79,6 +79,7 @@ All tests are two-sided. "Writes" means dropped, wrong and partial writes, poole
 | S2 | gain of `fault_type` over `generic` | writes | falls with size (the reader's prediction) |
 
 - For S1 and S2, each template gets one number: a linear contrast over the four sizes in order, with weights -3, -1, 1, 3, scaled to the change per step up the ladder.
+- **The ladder has two environments.** 4B and 8B run on Ollama on this Mac, 14B and 32B on DeepInfra through OpenRouter. S1 and S2 therefore mix size with environment. The change from 4B to 8B and from 14B to 32B, each within one environment, is reported next to them, with 95% intervals and no test.
 - **The baseline matters for S2.** Against `silent`, the gain is close to the repair rate itself, since almost nothing is repaired in silence, so it may well rise with size. The gain over `silent` is reported next to S2.
 
 **Statistics**
@@ -123,15 +124,15 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 - **M4 is the weakest test.** Its `dev2` effect is slightly below what we can reliably detect.
 - **P2 will probably not reach significance**, as in study 1. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
 - **Two results depend on the finishing rule.** With wrong-format endings counted as failures, M3 falls to +0.031 [-0.062, 0.120] and P3 changes sign to -0.037 [-0.073, -0.001]. M1, M2, M4 and P1 keep their direction, and their intervals exclude 0 under both rules.
-- S1 and S2 have no `dev2` estimate yet. The trials below provide one.
+- **S1** on `dev2`: 0.025, 0.130, 0.040, 0.241 from 4B to 32B, +0.056 per step [0.036, 0.077], smallest detectable 0.033.
+- **S2** on `dev2`: 0.364, 0.306, 0.380, 0.167, -0.052 per step [-0.077, -0.024], smallest detectable 0.043. The fall is not steady and comes mostly from 32B. With wrong-format endings counted as failures it changes sign, to +0.025 [0.001, 0.049], because 4B makes that slip most.
 
 **Changed after seeing `dev2`:** a template is now a problem only if it never succeeds on clean. The first rule also rejected templates that always succeed, but 14 of 18 did so with Qwen3 8B. High clean success is wanted, because a failure can then be blamed on the fault. Templates and splits did not change.
 
 ## Before the freeze
 1. One `dev2` trial per model with all 7 arms and 7 faults, except Gemini, whose trial comes before its own run. Only client or reply-format problems may be fixed. **The four messages do not change.**
-2. Qwen3 14B on `dev2` on both the Mac and OpenRouter, because the size ladder uses two systems.
-3. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
-4. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
+2. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
+3. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
 
 ## Final runs
 - Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
@@ -142,5 +143,5 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
 - A mock service with 6 tools and injected faults.
 - Two differences from 2611.11581: our fault type is inferred and can be wrong, where theirs was the injected kind, and ours adds no fault-specific advice.
-- Size is mixed with serving system: 4B and 8B run on Ollama, 14B and 32B on DeepInfra.
+- The size ladder has two environments: 4B and 8B on Ollama on a Mac, 14B and 32B on DeepInfra. No model runs in both, so a difference between 8B and 14B can come from size or from environment. Only the comparisons within one environment are free of this.
 - P1-P3 are not an exact repeat: 8-bit instead of 4-bit weights, new templates, and the changed finishing rule.

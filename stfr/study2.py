@@ -89,8 +89,12 @@ def _size(runs, success) -> list[dict]:
         ts = sorted(vals[0])
         slopes = [sum(w * v[t] for w, v in zip(WEIGHTS, vals)) / 10 for t in ts]  # /10 turns the contrast into a slope per step
         d, lo, hi = bootstrap_mean(slopes)
+        within = {}  # the ladder has two environments; these two steps stay inside one
+        for a, b in ((0, 1), (2, 3)):
+            m, mlo, mhi = bootstrap_mean([vals[b][t] - vals[a][t] for t in ts])
+            within[f"{LADDER[a]} to {LADDER[b]}"] = {"diff": m, "ci": [mlo, mhi]}
         out.append({"name": name, "arm": arm, "base": base, "slope": d, "ci": [lo, hi], "p": sign_flip_p(slopes),
-                    "templates": len(ts), "by_model": [sum(v.values()) / len(v) for v in vals]})
+                    "templates": len(ts), "by_model": [sum(v.values()) / len(v) for v in vals], "within_environment": within})
     hp = holm({t["name"]: t["p"] for t in out if t["name"] in ("S1", "S2")})
     return [{**t, "holm_p": hp[t["name"]]} if t["name"] in hp else t for t in out]
 

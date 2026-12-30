@@ -57,6 +57,8 @@ def test_size_contrast_direction(tmp_path):
     s = by_name(r["size"]["tests"])
     assert s["S1"]["slope"] == pytest.approx(1 / 3) and s["S2"]["slope"] == pytest.approx(-1 / 3)
     assert s["S1"]["by_model"] == pytest.approx([0, 1 / 3, 2 / 3, 1])
+    assert [w["diff"] for w in s["S1"]["within_environment"].values()] == pytest.approx([1 / 3, 1 / 3])
+    assert list(s["S1"]["within_environment"]) == ["qwen3:4b-q8_0 to qwen3:8b-q8_0", "qwen/qwen3-14b to qwen/qwen3-32b"]
     assert s["S2_vs_silent"]["slope"] == 0 and "holm_p" not in s["S2_vs_silent"]  # reported, not a primary
 
 
