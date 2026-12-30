@@ -1,7 +1,9 @@
 
+from pathlib import Path
+
 import pytest
 
-from stfr import run
+from stfr import agent, run
 from stfr.agent import MESSAGES, NOTICE, run_episode
 from stfr.faults import Fault, FaultyService
 from stfr.triggers import TRIGGERS, Step, describe_mismatch
@@ -75,3 +77,9 @@ def test_runner_names_arms_by_message_and_refuses_other_triggers(tmp_path):
     assert run._arm({"trigger": "never", "response": "recover"}) == "never/recover"  # a study 1 row
     for bad in ({**arm, "message": "loud"}, {"trigger": "always", "response": "recover", "message": "diff"}):
         assert go(tmp_path, "dev", cfg(tmp_path, arms=[bad])) == 2
+
+
+def test_preregistration_quotes_the_messages_exactly():
+    text = (Path(__file__).resolve().parents[1] / "PREREGISTRATION-2.md").read_text()
+    assert agent._NOTICE in text and all(t in text for t in agent.FAULT_TYPES.values())
+    assert "Its result may not match the real state." in text and "Reading back the state found: {diffs}." in text

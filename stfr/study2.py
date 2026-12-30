@@ -20,6 +20,8 @@ FAMILIES = {  # name: (arm, base, faults); Holm runs within each family
                  "M3": (DIFF, TYPE, SILENT_WRITE), "M4": (DIFF, SILENT, ["delayed"])},
     "repeat": {"P1": (GENERIC, CONTRACT, SILENT_WRITE), "P2": (CONTRACT, NEVER, ["silent_read"]), "P3": (BOTH, NEVER, ALL_FAULTS)},
 }
+SECONDARY = {"D1": (GENERIC, SILENT, ["delayed"]), "D2": (TYPE, SILENT, ["delayed"]),  # reported with intervals, no test
+             "D3": (TYPE, GENERIC, ["delayed"]), "D4": (DIFF, GENERIC, ["delayed"])}
 SIZE = {"S1": (GENERIC, None), "S2": (TYPE, GENERIC), "S2_vs_silent": (TYPE, SILENT)}  # on silent writes; the last is descriptive
 WEIGHTS = (-3, -1, 1, 3)
 
@@ -45,6 +47,13 @@ def _load(d: Path) -> dict:
     return {"run_id": summ["run_id"], "mode": summ["mode"], "split": cfg["split"], "model": cfg["model"], "rows": rows, "units": sets[0]}
 
 
+def _resent(r) -> bool:
+    """The agent sent the first flagged call again, unchanged."""
+    i = next(n for n, s in enumerate(r["steps"]) if s["flagged"])
+    f = r["steps"][i]
+    return any((s["tool"], s["args"]) == (f["tool"], f["args"]) for s in r["steps"][i + 1:])
+
+
 def _select(rows, faults, success):
     return [{"task_id": r["task_id"], "template": r["template"], "seed": (r["fault"], r["seed"]), "arm": r["arm"], "success": success(r)}
             for r in rows if r["fault"] in faults]
@@ -62,11 +71,39 @@ def _compare(rows, success) -> list[dict]:
                 if s := _select(rows, [f], success):
                     fd, flo, fhi = cluster_bootstrap_diff(s, arm, base)
                     by[f] = {"diff": fd, "ci": [flo, fhi], "templates": len({r["template"] for r in s})}
+            td, tlo, thi = cluster_bootstrap_diff([{**r, "template": None} for r in sel], arm, base)  # clusters on the task, as study 1 did
             ts.append({"name": name, "family": family, "arm": arm, "base": base, "diff": d, "ci": [lo, hi],
                        "p": permutation_p(sel, arm, base), "pairs": sum(r["arm"] == arm for r in sel),
-                       "templates": len({r["template"] for r in sel}), "by_fault": by})
+                       "templates": len({r["template"] for r in sel}), "by_fault": by,
+                       "task_level": {"diff": td, "ci": [tlo, thi]}})
         hp = holm({t["name"]: t["p"] for t in ts})
         out += [{**t, "holm_p": hp[t["name"]]} for t in ts]
+    return out
+
+
+def _secondary(rows, success) -> list[dict]:
+    out = []
+    for name, (arm, base, faults) in SECONDARY.items():
+        d, lo, hi = cluster_bootstrap_diff(_select(rows, faults, success), arm, base)
+        out.append({"name": name, "arm": arm, "base": base, "faults": faults, "diff": d, "ci": [lo, hi]})
+    return out
+
+
+def _cells(rows) -> list[dict]:
+    """Descriptive numbers per fault and arm."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["fault"], r["arm"]].append(r)
+    out = []
+    for (fault, arm), g in sorted(groups.items()):
+        mean = lambda f: sum(f(r) for r in g) / len(g)
+        flagged = [r for r in g if any(s["flagged"] for s in r["steps"])]
+        out.append({"fault": fault, "arm": arm, "n": len(g), "templates": len({r["template"] for r in g}),
+                    "successes": sum(r["grade"]["success"] for r in g), "successes_strict": sum(map(_strict, g)),
+                    **{k: mean(lambda r: r["grade"][k]) for k in ("wrong_commit", "duplicates", "extra_calls")},
+                    "fault_applied": sum(r["grade"]["fault_applied"] for r in g), "flagged": len(flagged), "resent": sum(map(_resent, flagged)),
+                    "invalid_replies": mean(lambda r: sum(str(s["error"]).startswith("invalid action") for s in r["steps"])),
+                    "tokens": mean(lambda r: r["tokens_in"] + r["tokens_out"])})
     return out
 
 
@@ -108,7 +145,9 @@ def analyse(run_dirs) -> dict:
     normal = lambda r: r["grade"]["success"]
     out = {"mode": runs[0]["mode"], "split": runs[0]["split"], "models": {
         r["model"]: {"run_id": r["run_id"], "primary": r["model"] == PRIMARY_MODEL, "episodes": len(r["rows"]),
-                     "tests": _compare(r["rows"], normal), "tests_strict": _compare(r["rows"], _strict)} for r in runs}}
+                     "tests": _compare(r["rows"], normal), "tests_strict": _compare(r["rows"], _strict),
+                     "secondary": _secondary(r["rows"], normal), "secondary_strict": _secondary(r["rows"], _strict),
+                     "cells": _cells(r["rows"])} for r in runs}}
     by = {r["model"]: r for r in runs}
     if all(m in by for m in LADDER):
         ladder = [by[m] for m in LADDER]

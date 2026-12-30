@@ -111,13 +111,14 @@ def _err_text(resp) -> str:
 
 class OllamaChat:
     def __init__(self, model: str, *, base_url: str = "http://localhost:11434", cache: Cache,
-                 client: httpx.Client | None = None, sleep=time.sleep):
+                 client: httpx.Client | None = None, sleep=time.sleep, options: dict | None = None):
         self.model, self.base_url, self.cache, self.sleep = model, base_url, cache, sleep
+        self.options = options or {}  # e.g. num_ctx: Ollama cuts a longer prompt without an error
         self.http = client or httpx.Client(timeout=300)
 
     def chat(self, messages: list[dict], *, seed: int, temperature: float = 0.7) -> Reply:
         body = {"model": self.model, "messages": messages, "stream": False, "format": "json", "think": False,
-                "options": {"temperature": temperature, "seed": seed}}
+                "options": {"temperature": temperature, "seed": seed, **self.options}}
         key = cache_key(body)
         if hit := self.cache.get(key):
             return Reply(**hit, cached=True)

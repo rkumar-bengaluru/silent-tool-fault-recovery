@@ -24,13 +24,15 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | `on_contract` | `on_contract` | generic |
 | `readback_contract` | `readback_contract` | generic |
 
-- Only the middle sentence of the notice changes. Its opening and its closing advice are the same in every message.
+- Only the middle sentence of the notice changes. The full texts, and how they are built, are in the appendix.
 - The fault type is worked out from the read-back difference, never from the injected label. A delayed write therefore gets a realistic but wrong message.
-- `never` and `silent` give the same episodes by construction (186 of 186 on `dev2`). Both are kept so each comparison names its own baseline.
-- **Seeds:** 200 and 201; the two closed models also use 202. None was used in study 1 or in development.
-- **Size per model:** 1,160 (task, fault) pairs. Partial writes need a transfer or a create, so they exist in 8 of 18 templates and 100 of 180 pairs are skipped. That is 16,240 episodes with 2 seeds, or 24,360 with 3. Most share the same model replies.
+- `never` and `silent` give the same episodes by construction (348 of 348 on `dev2`, for every model). Both are kept so each comparison names its own baseline. They are not independent samples, and a table that shows both says so.
+- **Seeds:** 200 and 201; the two closed models also use 202. None was used in study 1 or in development. Haiku takes no seed, so its three "seeds" are three repeats, and the paper calls them that. The same goes for Gemini if its endpoint takes no seed.
+- **Size per model:** 1,160 (task, fault) pairs. Partial writes need a transfer or a create, so they exist in 8 of 18 templates and 100 of 180 pairs are skipped. No other fault is skipped: every template has an eligible call for it. That is 16,240 episodes with 2 seeds, or 24,360 with 3. These are not independent draws: the arms of one (task, fault, seed) share every reply up to the first flag. That makes the design paired, and the template is the unit of analysis.
 - **Sampling:** all Qwen models use top_p 0.95 and top_k 20. Ollama sets these by default for Qwen3, so the OpenRouter configs set the same values. The first 14B check on `dev2` (2026-12-29) did not.
-- **Haiku** gets study 1's settings through OpenRouter: thinking off, low effort, at most 1,024 output tokens, no JSON mode. It takes no seed or temperature, so each seed is a separate sample.
+- **Haiku** gets study 1's settings through OpenRouter: thinking off, low effort, at most 1,024 output tokens, no JSON mode. It takes no seed or temperature.
+- **Local models:** Ollama 0.40.1, context 8,192 and at most 1,024 output tokens, set in the frozen configs. The `dev2` runs used Ollama's default context of 4,096, and the longest call took 3,664. Ollama cuts longer prompts without an error, so the limit was raised. The version is checked before and after each run, and any call above 8,000 tokens is reported.
+- **Reply cache:** a saved reply is reused only if the whole request is identical: model name, every message, temperature, top_p, top_k, seed, token limits and provider endpoint. Any change to these makes a new request. The key does not cover the Ollama version or the weights behind a model name, so the version and the model digest are recorded before and after each local run.
 - **Settings:** temperature 0.7 where the provider accepts one, thinking off, 15 steps at most, contract and read-back as in study 1.
 
 ## Models
@@ -46,13 +48,13 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | Gemini, version open | our own key | n/a | second closed model, 3 seeds |
 
 - 32B replaces the suggested 30B, because Qwen3-30B is a mixture-of-experts model and would mix architecture with size.
-- **Gemini is decided last, on budget only.** Its design is fixed here. The version is committed to this file before its run, and the choice may not depend on the results of the other models. If it is not run, the paper says so.
-- Haiku is the small model of its family, so the paper does not claim results for the largest closed models.
+- **Gemini is decided last, on budget only.** Its design is fixed here. The exact version string is committed to this file before its run. To keep the choice independent of the results, **no outcome of any final run is computed or looked at until the Gemini decision is committed**. Until then only progress, errors and cost are checked. If it is not run, the paper says so, and the reader's request for a second frontier model is then only met by repeating Haiku with 3 seeds. Adding Gemini may need a config or a client. No other code changes for it, and the commit is reported.
+- Haiku is the small model of its family, so the paper does not claim results for the largest closed models. It is not a point on the size ladder.
 - No model is dropped because of its results.
-- **Why both Llama and Gemma.** The reader suggested one of them. Llama 3.1 8B came first, and on `dev2` it solved only 20 of 54 tasks with no fault (Qwen3 8B: 52), because it often used wrong record ids or made extra changes. A failure under a fault is then hard to blame on the fault. Gemma 3 12B was added on 2026-12-30 for that reason, before it had been run and before any `testC` run. Llama stays, because dropping it for a low score would be choosing results. Both are reported, whatever Gemma's score.
+- **Why both Llama and Gemma.** The reader suggested one of them. Llama 3.1 8B came first, and on `dev2` it solved only 20 of 54 tasks with no fault (Qwen3 8B: 52), because it often used wrong record ids or made extra changes. A failure under a fault is then hard to blame on the fault. Gemma 3 12B was added on 2026-12-30 for that reason, before it had been run and before any `testC` run. Llama stays, because dropping it for a low score would be choosing results. Both are reported, whatever Gemma's score. Llama is reported for completeness and is not used to support or refute M1-M4.
 
 ## Primary comparisons
-All tests are two-sided. "Writes" means dropped, wrong and partial writes, pooled.
+All tests are two-sided. "Writes" means dropped, wrong and partial writes, pooled. Delayed writes are never in that pool. `silent` and `never` are both no-message baselines.
 
 **Family M, messages (Qwen3 8B)**
 
@@ -62,6 +64,8 @@ All tests are two-sided. "Writes" means dropped, wrong and partial writes, poole
 | M2 | `diff` vs `generic` | writes | higher success |
 | M3 | `diff` vs `fault_type` | writes | higher success, mostly from wrong-field writes |
 | M4 | `diff` vs `silent` | delayed | lower success (harm) |
+
+- M4 tests the **total** harm of a false alarm that carries the detailed message. It does not show that the detail itself does harm: a generic false alarm already lowered success on `dev2` (52 to 46). The added harm of detail is D3 and D4 below, which are secondary because 18 templates cannot detect an effect of that size.
 
 **Family P, study 1 repeated (Qwen3 8B)**
 
@@ -79,29 +83,42 @@ All tests are two-sided. "Writes" means dropped, wrong and partial writes, poole
 | S2 | gain of `fault_type` over `generic` | writes | falls with size (the reader's prediction) |
 
 - For S1 and S2, each template gets one number: a linear contrast over the four sizes in order, with weights -3, -1, 1, 3, scaled to the change per step up the ladder.
-- **The ladder has two environments.** 4B and 8B run on Ollama on this Mac, 14B and 32B on DeepInfra through OpenRouter. S1 and S2 therefore mix size with environment. The change from 4B to 8B and from 14B to 32B, each within one environment, is reported next to them, with 95% intervals and no test.
+- The weights treat the three steps as equal. That is roughly true on a log scale: the sizes grow by factors of 2.0, 1.8 and 2.3.
+- **The ladder has two environments.** 4B and 8B run on Ollama on this Mac, 14B and 32B on DeepInfra through OpenRouter. S1 and S2 therefore describe this ladder as it was run, and are not estimates of a pure effect of size. The change from 4B to 8B and from 14B to 32B, each within one environment, is reported next to them, with 95% intervals and no test.
 - **The baseline matters for S2.** Against `silent`, the gain is close to the repair rate itself, since almost nothing is repaired in silence, so it may well rise with size. The gain over `silent` is reported next to S2.
 
 **Statistics**
+- **Weighting:** within a template, every (task, fault, seed) pair counts equally, and the 18 template means then count equally. Fault kinds are not averaged first. In a template with partial writes they are one third of its pairs. The code is `_task_diffs` in `stfr/stats.py`, as of the freeze commit.
 - Sign-flip permutation test on template means (10,000 flips, seed 0), and a 95% bootstrap interval that resamples templates. Holm correction within each family.
-- The three families answer separate questions, so there is no correction across them. The paper says this.
+- The three families answer separate questions, so there is no correction across them. Over all nine primaries, the chance of at least one false positive can therefore reach about 14%. The paper says this.
+- **Sensitivity:** each M and P comparison is also given with an interval that resamples tasks, as study 1 did. It ignores that tasks share templates, is labelled that way, and decides nothing.
+
+**What we will conclude** (fixed now, so that it is not chosen after the results)
+- **Which score decides.** The study asks whether the agent repaired the state, not whether it closed the task in the right format. So the main score, which accepts `"tool": "done"`, decides, and the stricter score is the check. A primary is called supported only if its Holm p is below 0.05 under the main score and the difference has the same sign under the stricter score. If the signs differ, the paper says the result depends on the finishing rule, and the abstract makes no claim from it.
+- **Size.** Any claim that repair rises with size, or that larger models gain less from naming the fault, rests on the two within-environment steps. It is made only if S1 (S2) is supported and both steps have that sign under the main score. Otherwise the paper reports differences between these four runs, not an effect of size.
+- **S2 is not independent of S1.** If success with `fault_type` is about the same at every size, the gain shrinks because `generic` improves, and the paper says so.
+- **Study 1's results.** P1, P2 or P3 is called repeated if it is supported and has study 1's sign.
+- **A pooled result is described by the faults behind it.** M1-M3 are always shown with dropped writes only and wrong-field writes only. If only one kind improves, the paper says that kind, not "recovery" in general.
+- **No significant difference** is not read as no difference. The interval is reported. A null M4 is uninformative, not evidence of no harm.
+- **A run that cannot be completed** with its frozen config, for example because the endpoint is withdrawn, is not analysed and is reported as not run. If it is a ladder model, S1 and S2 are not tested.
 
 ## Secondary and descriptive
 - M1-M4 and P1-P3 for every other model, with Holm within model and family, labelled exploratory.
-- Every comparison per fault, with the number of templates (8 for partial writes).
-- `fault_type` and `generic` vs `silent`, and `fault_type` and `diff` vs `generic`, on delayed writes.
-- Wrong commits, duplicate writes, extra calls, invalid replies and tokens per arm.
+- M1-M3 on dropped writes only and on wrong-field writes only, and every other comparison per fault, with the number of templates (8 for partial writes).
+- On delayed writes, with intervals and no test: D1 `generic` vs `silent`, D2 `fault_type` vs `silent`, D3 `fault_type` vs `generic`, D4 `diff` vs `generic`.
+- Per fault and arm: wrong commits, duplicate writes, extra calls, invalid replies, tokens, episodes where the fault was never applied, and how often the agent sent the flagged write again unchanged. The last helps to explain partial writes: sending a half-applied transfer again takes the money twice.
 
 ## Scoring rules
 - **Success** is as in study 1: the agent finishes, every goal holds, and nothing else changed.
 - **Changed from study 1:** a reply with `"tool": "done"` now counts as finishing. Study 1 treated it as an invalid action.
   - Decided on 2026-12-30, after the first `dev2` message run and before any `testC` run. 159 of its 744 episodes made this slip, 3 of them in the `silent` arm.
   - Every primary is also reported with those episodes counted as failures. That is stricter than study 1's rule, under which some agents went on after the error. A result that holds under only one rule is described that way.
+  - Only the exact tool name `"done"` counts. `"tool": "finish"`, `"done": "true"` and an empty tool name are still invalid actions. The rule is the same in every arm, and it applies whether or not the goal holds at that point: ending early with the wrong state is a wrong commit.
 - Three invalid replies in a row still end the episode as a failure.
-- Pairs with no eligible call are skipped in every arm. Episodes where the fault was never applied are kept.
+- Pairs with no eligible call are skipped in every arm. Episodes where the fault was never applied are kept, because the agent's own path decided that. The fault comes before the first flag on it, so on `dev2` their number was the same in every arm.
 
 ## What we already know from `dev2`
-Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev2` is not evidence for them.
+Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev2` is not evidence for them. All numbers here use the new finishing rule. The first message run in `results/study2_runs.md` has lower ones, because it used study 1's rule.
 
 | Fault | n | silent | generic | fault_type | diff |
 |---|---|---|---|---|---|
@@ -120,9 +137,9 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 | P2 | +0.037 | [0.000, 0.093] | 0.108 | 0.082 |
 | P3 | +0.035 | [0.014, 0.057] | 0.049 | 0.037 |
 
-- The last column uses 18 templates, 80% power and the strictest Holm step (alpha 0.0125 for M, 0.0167 for P). It is probably cautious: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
+- The last column uses 18 templates, 80% power and the strictest Holm step (alpha 0.0125 for M, 0.0167 for P). It uses a normal approximation, which is about 9% too small with 18 templates. It is still probably cautious overall: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
 - **M4 is the weakest test.** Its `dev2` effect is slightly below what we can reliably detect.
-- **P2 will probably not reach significance**, as in study 1. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
+- **P2 will probably not reach significance**, as in study 1. Only 2 of 18 templates moved on `dev2`, and a sign-flip test needs at least 7 moving the same way to get below 0.0167. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
 - **Two results depend on the finishing rule.** With wrong-format endings counted as failures, M3 falls to +0.031 [-0.062, 0.120] and P3 changes sign to -0.037 [-0.073, -0.001]. M1, M2, M4 and P1 keep their direction, and their intervals exclude 0 under both rules.
 - **S1** on `dev2`: 0.025, 0.130, 0.040, 0.241 from 4B to 32B, +0.056 per step [0.036, 0.077], smallest detectable 0.033.
 - **S2** on `dev2`: 0.364, 0.306, 0.380, 0.167, -0.052 per step [-0.077, -0.024], smallest detectable 0.043. The fall is not steady and comes mostly from 32B. With wrong-format endings counted as failures it changes sign, to +0.025 [0.001, 0.049], because 4B makes that slip most.
@@ -143,17 +160,47 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 
 ## Before the freeze
 1. Done, except for Gemini, whose trial comes before its own run: one `dev2` trial per model with all 7 arms and 7 faults. Only client or reply-format problems may be fixed. **The four messages do not change.**
-2. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
-3. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
+2. Done: the comparisons, the size contrast, the stricter score and the secondary analyses are in `stfr/study2.py`, with tests. Study 2 is analysed only with this file.
+3. Done: the `dev2` estimates are filled in. Then owner approval, commit, and frozen configs named `frozen2_*.json`. They are the `dev2_full_*` configs with split `testC` and the final seeds, and for the local models the context and output limits above.
 
 ## Final runs
-- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
+- Order: the OpenRouter models first (Llama, Gemma, 14B, 32B, Haiku), then Qwen3 8B and 4B on the Mac, then Gemini if approved. The order is practical: the Mac runs take over a day and need most of its memory. The primary model therefore runs after others have finished, so nothing in this file, the code or the configs changes once the first final run starts, except as stated here. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same config, and finished replies come from the cache. The commit is the same too, unless the stop was caused by a bug, in which case the fix is described. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
+- **Time and cost, estimated:** about 25 to 29 hours for 8B on this Mac, and about 12 for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
 - A mock service with 6 tools and injected faults.
+- Length goes with content: the notices average 197 characters for `generic`, 205 for `fault_type` and 249 for `diff`, so the effect of more information cannot be fully separated from that of a longer message.
 - Two differences from 2611.11581: our fault type is inferred and can be wrong, where theirs was the injected kind, and ours adds no fault-specific advice.
 - The size ladder has two environments: 4B and 8B on Ollama on a Mac, 14B and 32B on DeepInfra. No model runs in both, so a difference between 8B and 14B can come from size or from environment. Only the comparisons within one environment are free of this.
 - P1-P3 are not an exact repeat: 8-bit instead of 4-bit weights, new templates, and the changed finishing rule.
+
+## Appendix: the messages
+**Template.** Sent as a user message right after the result of the flagged step. `{k}` is the step number, `{tool}` the tool name:
+
+> NOTICE: a check flagged a possible problem with step {k} ({tool}). {info} Decide how to continue: you may re-read state, re-issue the call, or change your plan.
+
+**`{info}` in each arm**
+- `silent`: no message at all.
+- `generic`: "Its result may not match the real state."
+- `fault_type`: "The write appears not to have been applied." or "The write appears to have been applied only in part." or "The write appears to have been applied to the wrong field."
+- `diff`: "Reading back the state found: {diffs}."
+
+**How `{diffs}` is written**
+- One entry per difference, joined with "; ". Nothing is shortened or left out.
+- A field: `inventory/i1/stock should be 40 but is 17`. A missing field: `orders/o6/qty should be 1 but is missing`. A record: `orders/o6 should exist but does not`, or `orders/o2 should not exist but does`.
+- Values are written as JSON, so text has quotes and a value of the wrong type is shown as it is stored.
+- Records are in order of collection and id, and fields in the order the record stores them. Every field of each record the write touches is compared, not only the requested one.
+- Example, wrong field: "Reading back the state found: inventory/i1/price should be 20 but is 40; inventory/i1/stock should be 40 but is 17."
+
+**How the fault type is chosen**, first match wins, from the request, the state before it and the read-back:
+1. Wrong field: the call was `update_field`, and another field of that record is not what it should be and now holds the requested value. This wins although the requested field is unchanged too.
+2. Applied in part: at least one expected value holds now that did not hold before.
+3. Not applied: everything else.
+
+On `dev2`, over all models, the label was right for 368 of 368 dropped, 354 of 357 wrong-field and 164 of 168 partial writes. Delayed writes were called "not applied" 522 times and "applied in part" twice.
+
+**Timing of delayed writes.** The write takes effect at once in the real state, which is what is graded. Reads show the old record during the agent's next 2 calls, whatever they are, and the new one after that. Read-back happens right after the write, so it always sees the old record. An agent that re-reads at once also sees it, which seems to confirm the false alarm. Waiting is not possible, but two other calls have the same effect.
+
+**Known false alarm.** Read-back also flags a transfer from an account to itself. This is study 1's detector, unchanged.
