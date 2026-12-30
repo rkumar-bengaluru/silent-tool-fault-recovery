@@ -156,7 +156,7 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 3. Fill in the missing estimates here, then owner approval, commit, and frozen configs named `frozen2_*.json`. They are the `dev2_full_*` configs with split `testC` and the final seeds, and for the local models the context and output limits above.
 
 ## Final runs
-- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
+- Order: the OpenRouter models first (Llama, Gemma, 14B, 32B, Haiku), then Qwen3 8B and 4B on the Mac, then Gemini if approved. The order is practical: the Mac runs take over a day and need most of its memory. The primary model therefore runs after others have finished, so nothing in this file, the code or the configs changes once the first final run starts, except as stated here. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same config, and finished replies come from the cache. The commit is the same too, unless the stop was caused by a bug, in which case the fix is described. Both run directories are kept and the restart is reported.
 - **Time and cost, estimated:** about 25 to 29 hours for 8B on this Mac, and about 12 for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
 
