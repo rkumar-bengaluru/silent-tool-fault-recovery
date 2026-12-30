@@ -182,6 +182,7 @@ class OpenRouterChat:
     OpenRouter otherwise moves between providers that serve the same model at different precisions. A null in it
     means "do not send this" (Claude takes no seed or temperature); the seed still separates the cached samples."""
     URL = "https://openrouter.ai/api/v1/chat/completions"
+    DELAYS = (2, 8, 30, 60, 120, 300, 300)  # a provider's rate limit can last minutes, and a final run happens once
 
     def __init__(self, model: str, *, request: dict, cache: Cache, tracker: CostTracker, run_id: str,
                  final: bool = False, client: httpx.Client | None = None, sleep=time.sleep):
@@ -219,7 +220,7 @@ class OpenRouterChat:
             return reply
 
     def _post(self, body: dict) -> dict:
-        for delay in (2, 8, 30, 60, None):
+        for delay in (*self.DELAYS, None):
             wait = 0.0
             try:
                 resp = self.http.post(self.URL, json=body)
@@ -240,5 +241,5 @@ class OpenRouterChat:
                 except ValueError:
                     pass
             if delay is None:
-                raise ModelUnavailable(f"OpenRouter failed after 4 retries: {err}")
+                raise ModelUnavailable(f"OpenRouter failed after {len(self.DELAYS)} retries: {err}")
             self.sleep(max(delay, wait))

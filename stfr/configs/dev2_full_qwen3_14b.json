@@ -53,7 +53,7 @@
   "max_steps": 15,
   "est_usd_per_episode": 0.0003,
   "frozen": false,
-  "workers": 10,
+  "workers": 5,
   "request": {
     "provider": {
       "only": [
