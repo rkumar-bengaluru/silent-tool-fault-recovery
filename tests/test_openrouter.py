@@ -73,7 +73,7 @@ def test_gives_up_after_retries_and_never_retries_a_refusal(tmp_path):
     calls = []
     def handler(code):
         return lambda r: calls.append(code) or httpx.Response(code, json={"error": {"code": code, "message": "no"}})
-    for code, n in ((503, 5), (402, 1), (401, 1)):
+    for code, n in ((503, len(OpenRouterChat.DELAYS) + 1), (402, 1), (401, 1)):
         calls.clear()
         with pytest.raises(ModelUnavailable):
             make(tmp_path, handler(code)).chat(MSGS, seed=0)
