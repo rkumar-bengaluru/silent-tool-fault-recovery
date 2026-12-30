@@ -54,4 +54,4 @@ All five get done, one at a time, in this order. Each item ends with a review be
 3. Send the paper to the reader who made the suggestions, for review.
 
 **Open decisions**
-- Before item 5: which Gemini version, its budget, and his API key or OpenRouter.
+- Gemini uses our own key, not the reader's (decided 2026-12-30). Which version, and its budget, are decided last, on budget only. `PREREGISTRATION-2.md` fixes the rest of its design now.
