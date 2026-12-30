@@ -13,8 +13,8 @@ ARMS = [("on_readback", m) for m in ("silent", "generic", "fault_type", "diff")]
 def rows(success, templates=6, last=None):
     """One task per template, one seed, every fault and arm. success(template_no, fault, trigger, message) -> bool."""
     return [{"task_id": f"t{i}", "template": f"T{i}", "fault": f, "seed": 0, "trigger": t, "message": m, "response": "recover",
-             "status": "done", "steps": [{"action": last or {"done": True}, "error": None}], "tokens_in": 3, "tokens_out": 1,
-             "grade": {"success": success(i, f, t, m), "wrong_commit": False, "duplicates": 0, "extra_calls": 1}}
+             "status": "done", "steps": [{"action": last or {"done": True}, "error": None, "flagged": False, "tool": None, "args": None}], "tokens_in": 3, "tokens_out": 1,
+             "grade": {"success": success(i, f, t, m), "wrong_commit": False, "duplicates": 0, "extra_calls": 1, "fault_applied": f != "clean"}}
             for i in range(templates) for f in FAULTS for t, m in ARMS]
 
 
@@ -46,12 +46,16 @@ def test_message_and_repeat_families(tmp_path):
 
 def test_secondary_comparisons_and_cells(tmp_path):
     rs = rows(lambda i, f, t, m: not (f == "delayed" and m == "fault_type"))
-    rs[0]["steps"].insert(0, {"action": "x", "error": "invalid action: no"})  # t0, clean, silent
+    write = {"action": {}, "error": None, "tool": "transfer", "args": {"amount": 1}}
+    rs[0]["steps"][:0] = [{"action": "x", "error": "invalid action: no", "flagged": False, "tool": None, "args": None},  # t0, clean, silent
+                          {**write, "flagged": True}, {**write, "flagged": False}]
     m = study2.analyse([mk(tmp_path, study2.LADDER[1], rs)])["models"][study2.LADDER[1]]
     assert {t["name"]: t["diff"] for t in m["secondary"]} == {"D1": 0, "D2": -1, "D3": -1, "D4": 0}
     assert len(m["cells"]) == len(FAULTS) * len(ARMS)
     c = next(c for c in m["cells"] if (c["fault"], c["arm"]) == ("clean", study2.SILENT))
     assert (c["n"], c["successes"], c["tokens"]) == (6, 6, 4) and c["invalid_replies"] == pytest.approx(1 / 6)
+    assert (c["fault_applied"], c["flagged"], c["resent"]) == (0, 1, 1)
+    assert m["tests"][0]["task_level"]["diff"] == m["tests"][0]["diff"]  # one task per template here
 
 
 def test_strict_rule_fails_done_named_as_a_tool(tmp_path):
