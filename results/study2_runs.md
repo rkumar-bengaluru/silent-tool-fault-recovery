@@ -118,3 +118,10 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
 | S1, success with generic | 0.025 | 0.130 | 0.040 | 0.241 | +0.056 [0.036, 0.077] | +0.053 [0.034, 0.073] |
 | S2, fault_type minus generic | 0.364 | 0.306 | 0.380 | 0.167 | -0.052 [-0.077, -0.024] | **+0.025 [0.001, 0.049]** |
 | fault_type minus silent | 0.383 | 0.429 | 0.414 | 0.401 | +0.004 [-0.013, 0.020] | +0.076 [0.052, 0.104] |
+
+## dev-google_gemma-3-12b-it-20261230T074613832998Z
+- Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_gemma3_12b.json`), 5 workers. Commit: `f5f98e6`
+- Result: complete, 2,436/2,436, 1,246 s, $0.082, all 1,739 paid calls answered by DeepInfra (16-bit), every episode ended as done. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 45 in every arm. loud (54): 39 in every arm
+  - silent_drop (54): 3 / 3 / 14 / 3 / 14 / 44 / 42. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 1 / 2. silent_partial (24): 0 / 0 / 0 / 0 / 0 / 1 / 5
+  - silent_read (54): 33 / 32 / 32 / 33 / 33 / 33 / 33. delayed (54): 45 / 45 / 41 / 45 / 41 / 35 / 39

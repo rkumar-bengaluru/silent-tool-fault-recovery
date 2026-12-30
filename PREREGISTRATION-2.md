@@ -127,17 +127,29 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 - **S1** on `dev2`: 0.025, 0.130, 0.040, 0.241 from 4B to 32B, +0.056 per step [0.036, 0.077], smallest detectable 0.033.
 - **S2** on `dev2`: 0.364, 0.306, 0.380, 0.167, -0.052 per step [-0.077, -0.024], smallest detectable 0.043. The fall is not steady and comes mostly from 32B. With wrong-format endings counted as failures it changes sign, to +0.025 [0.001, 0.049], because 4B makes that slip most.
 
-**Changed after seeing `dev2`:** a template is now a problem only if it never succeeds on clean. The first rule also rejected templates that always succeed, but 14 of 18 did so with Qwen3 8B. High clean success is wanted, because a failure can then be blamed on the fault. Templates and splits did not change.
+**All models on `dev2`**, one seed, successes out of 54 (24 for partial):
+
+| Model | No fault | Dropped: silent / generic / fault_type / diff | Wrong field | Partial | Delayed |
+|---|---|---|---|---|---|
+| Qwen3 4B | 52 | 1 / 3 / 47 / 48 | 0 / 0 / 3 / 16 | 0 / 0 / 0 / 0 | 52 / 48 / 42 / 42 |
+| Qwen3 8B | 52 | 1 / 17 / 51 / 50 | 0 / 0 / 5 / 19 | 0 / 0 / 0 / 0 | 52 / 46 / 40 / 40 |
+| Qwen3 14B | 47 | 1 / 5 / 47 / 47 | 0 / 0 / 8 / 43 | 0 / 0 / 0 / 0 | 47 / 44 / 36 / 35 |
+| Qwen3 32B | 49 | 1 / 27 / 48 / 47 | 0 / 3 / 4 / 26 | 0 / 0 / 0 / 0 | 49 / 48 / 39 / 39 |
+| Llama 3.1 8B | 20 | 3 / 9 / 14 / 13 | 0 / 1 / 3 / 7 | 1 / 2 / 1 / 1 | 21 / 16 / 21 / 15 |
+| Gemma 3 12B | 45 | 3 / 14 / 44 / 42 | 0 / 0 / 1 / 2 | 0 / 0 / 1 / 5 | 45 / 41 / 35 / 39 |
+| Haiku 5.5 | 54 | 2 / 52 / 53 / 52 | 1 / 43 / 53 / 50 | 0 / 6 / 15 / 13 | 54 / 43 / 43 / 44 |
+
+**Changed after seeing `dev2`:** a template is now a problem only if it never succeeds on clean. The first rule also rejected templates that always succeed, but 14 of 18 did so with Qwen3 8B. High clean success is wanted, because a failure can then be blamed on the fault. Templates and splits did not change. The rule was applied to Qwen3 8B. In the one-seed trials (3 tasks per template) the `discount` template got 0 of 3 on clean with 14B, 32B, Llama and Gemma, `cancel_order` with 14B and Llama, and six more with Llama only. They stay in for every model.
 
 ## Before the freeze
-1. One `dev2` trial per model with all 7 arms and 7 faults, except Gemini, whose trial comes before its own run. Only client or reply-format problems may be fixed. **The four messages do not change.**
+1. Done, except for Gemini, whose trial comes before its own run: one `dev2` trial per model with all 7 arms and 7 faults. Only client or reply-format problems may be fixed. **The four messages do not change.**
 2. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
 3. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
 
 ## Final runs
 - Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same config, and finished replies come from the cache. The commit is the same too, unless the stop was caused by a bug, in which case the fix is described. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $12 to $16 without Gemini: 14B $2.80, 32B $2.10, Llama $0.60, Gemma $1.10 to $1.70, Haiku $5.70 to $8.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
+- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
