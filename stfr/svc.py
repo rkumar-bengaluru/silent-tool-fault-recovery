@@ -162,6 +162,8 @@ class Service:
 
     def _transfer(self, from_id, to_id, amount):
         src, dst = self._rec("accounts", from_id), self._rec("accounts", to_id)
+        if any(type(r.get("balance")) is not int for r in (src, dst)):  # a silent_wrong fault can write text into it
+            raise ToolError("account balance is not a number")
         if amount <= 0 or src["balance"] < amount:
             raise ToolError("invalid amount or insufficient funds")
         src["balance"] -= amount

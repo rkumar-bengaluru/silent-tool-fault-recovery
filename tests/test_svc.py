@@ -278,3 +278,15 @@ def test_delayed_stale_view_applies_to_id_filter():
     assert f.call("list_records", q)["records"][0]["status"] == "pending"
     assert f.call("list_records", q)["records"][0]["status"] == "pending"
     assert f.call("list_records", q)["records"][0]["status"] == "shipped"
+
+
+@pytest.mark.parametrize("broken", ["a1", "a2"])
+def test_transfer_with_a_corrupted_balance_is_an_error_and_moves_nothing(broken):
+    # a silent_wrong fault can write text into a balance; this used to crash the run
+    acc = {i: {"owner": i, "balance": 100, "tier": "basic"} for i in ("a1", "a2")}
+    acc[broken]["balance"] = "gold"
+    s = Service({"orders": {}, "inventory": {}, "accounts": acc})
+    before = s.snapshot()
+    with pytest.raises(ToolError, match="balance"):
+        s.call("transfer", {"from_id": "a1", "to_id": "a2", "amount": 10})
+    assert s.snapshot() == before
