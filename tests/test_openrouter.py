@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from stfr import run
-from stfr.llm import BudgetExceeded, Cache, CostTracker, ModelUnavailable, OpenRouterChat
+from stfr.llm import BudgetExceeded, Cache, CostTracker, ModelUnavailable, OllamaChat, OpenRouterChat
 from tests.test_run import DONE, _root, cfg, final_cfg, go  # noqa: F401  (_root is an autouse fixture)
 
 REQ = {"provider": {"only": ["deepinfra/fp8"], "allow_fallbacks": False}, "reasoning": {"enabled": False}}
@@ -127,3 +127,19 @@ def test_workers_and_paid_final_are_guarded(tmp_path):
     assert go(tmp_path, "dev", cfg(tmp_path, workers=4)) == 2  # Ollama: one call at a time
     p = final_cfg(tmp_path, provider="openrouter", est_usd_per_episode=0.0)
     assert go(tmp_path, "final", p, git_status=lambda: "") == 2
+
+
+def test_ollama_retries_dropped_connections_then_gives_up(tmp_path):
+    good = lambda r: httpx.Response(200, json={"message": {"content": DONE}})
+    def drop(err):
+        def f(r):
+            raise err("gone", request=r)
+        return f
+    def chat(script, sleeps):
+        return OllamaChat("m", cache=Cache(tmp_path / str(len(script))), sleep=sleeps.append,
+                          client=httpx.Client(transport=httpx.MockTransport(lambda r: script.pop(0)(r))))
+    sleeps = []
+    assert chat([drop(httpx.ReadError), drop(httpx.ConnectError), drop(httpx.WriteError), good], sleeps).chat(MSGS, seed=0).text == DONE
+    assert sleeps == [2, 8, 30]
+    with pytest.raises(ModelUnavailable):
+        chat([drop(httpx.ConnectError)] * 5, []).chat(MSGS, seed=0)

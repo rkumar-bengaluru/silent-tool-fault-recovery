@@ -135,7 +135,7 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 
 ## Final runs
 - Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
-- If a run stops for a technical reason, it is restarted with the same commit and config, and finished replies come from the cache. Both run directories are kept and the restart is reported.
+- If a run stops for a technical reason, it is restarted with the same config, and finished replies come from the cache. The commit is the same too, unless the stop was caused by a bug, in which case the fix is described. Both run directories are kept and the restart is reported.
 - **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $12 to $16 without Gemini: 14B $2.80, 32B $2.10, Llama $0.60, Gemma $1.10 to $1.70, Haiku $5.70 to $8.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
 
 ## Limits to state in the paper

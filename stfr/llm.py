@@ -124,9 +124,7 @@ class OllamaChat:
         for delay in (2, 8, 30, None):  # transient 5xx / timeouts: retry with backoff, then give up
             try:
                 resp = self.http.post(f"{self.base_url}/api/chat", json=body)
-            except httpx.ConnectError as e:
-                raise ModelUnavailable(f"Ollama not reachable at {self.base_url}") from e
-            except (httpx.ReadTimeout, httpx.RemoteProtocolError) as e:
+            except httpx.TransportError as e:  # Ollama restarting or a dropped connection; default_chat checked it was up
                 err = repr(e)
             else:
                 if resp.status_code < 500:
