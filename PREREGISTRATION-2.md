@@ -1,6 +1,6 @@
 # Study 2 pre-registration: does saying what went wrong help a tool agent recover?
 
-**Status: DRAFT, not approved.** No final run may start until the owner approves this file, it is committed, and the status line says so. `testC` has not been run or inspected.
+**Status: APPROVED by the owner on 2026-12-30, before any final run.** The frozen configs are `stfr/configs/frozen2_*.json`. When this file was approved, `testC` had not been run or inspected. Gemini is still undecided.
 
 Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the message fixed. Study 2 fixes the trigger at read-back and varies the *message*. It also repeats study 1's primary comparisons on 18 templates, and runs more models. The five changes were suggested by a reader of the preprint.
 
