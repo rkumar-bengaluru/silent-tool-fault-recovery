@@ -51,7 +51,7 @@ All five get done, one at a time, in this order. Each item ends with a review be
 
 **Then, in this order**
 1. Aggregate the final runs and publish the study 2 logs and code on Zenodo.
-2. Update the paper with study 2, citing the new DOIs.
+2. Update the paper with study 2, citing the new DOIs. Also correct study 1's two Qwen3-4B/8B statements affected by the wrong-format "done" reply (`results/study1_done_slip.md`).
 3. Send the paper to the reader who made the suggestions, for review.
 
 **Open decisions**
