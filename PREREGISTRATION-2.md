@@ -27,7 +27,7 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 - Only the middle sentence of the notice changes. Its opening and its closing advice are the same in every message.
 - The fault type is worked out from the read-back difference, never from the injected label. A delayed write therefore gets a realistic but wrong message.
 - `never` and `silent` give the same episodes by construction (186 of 186 on `dev2`). Both are kept so each comparison names its own baseline.
-- **Seeds:** 200 and 201; the two frontier models also use 202. None was used in study 1 or in development.
+- **Seeds:** 200 and 201; the two closed models also use 202. None was used in study 1 or in development.
 - **Size per model:** 1,160 (task, fault) pairs. Partial writes need a transfer or a create, so they exist in 8 of 18 templates and 100 of 180 pairs are skipped. That is 16,240 episodes with 2 seeds, or 24,360 with 3. Most share the same model replies.
 - **Settings:** temperature 0.7 where the provider accepts one, thinking off, 15 steps at most, contract and read-back as in study 1.
 
@@ -39,11 +39,11 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | Qwen3 4B | this Mac, Ollama | 8-bit | size ladder |
 | Qwen3 14B, 32B | OpenRouter, DeepInfra only | 8-bit | size ladder |
 | Llama 3.1 8B | OpenRouter, DeepInfra only | 8-bit | second open family |
-| Claude Haiku 5.5 | Claude API | n/a | frontier, 3 seeds |
-| Gemini, version open | our own key | n/a | second frontier, 3 seeds |
+| Claude Haiku 5.5 | OpenRouter, Anthropic only (to confirm) | n/a | closed model, 3 seeds |
+| Gemini 2.5 Flash-Lite | OpenRouter, Google AI Studio only | n/a | second closed model, 3 seeds |
 
 - 32B replaces the suggested 30B, because Qwen3-30B is a mixture-of-experts model and would mix architecture with size.
-- **Gemini is decided last, on budget only.** Its design is fixed here. The version is committed to this file before its run, and the choice may not depend on the results of the other models. If it is not run, the paper says so.
+- **Gemini 2.5 Flash-Lite** was chosen on 2026-12-30 for its cost, before any `testC` run. It and Haiku are the small models of their families. The paper calls them small closed models, and does not claim results for the largest ones.
 - No model is dropped because of its results.
 
 ## Primary comparisons
@@ -118,15 +118,15 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 **Changed after seeing `dev2`:** a template is now a problem only if it never succeeds on clean. The first rule also rejected templates that always succeed, but 14 of 18 did so with Qwen3 8B. High clean success is wanted, because a failure can then be blamed on the fault. Templates and splits did not change.
 
 ## Before the freeze
-1. One `dev2` trial per model with all 7 arms and 7 faults, except Gemini, whose trial comes before its own run. Only client or reply-format problems may be fixed. **The four messages do not change.**
+1. One `dev2` trial per model with all 7 arms and 7 faults. Only client or reply-format problems may be fixed. **The four messages do not change.**
 2. Qwen3 14B on `dev2` on both the Mac and OpenRouter, because the size ladder uses two systems.
 3. Add the study 2 comparisons, the size contrast and the stricter score to `stfr aggregate`, with tests.
 4. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
 
 ## Final runs
-- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Haiku, then Gemini if approved. One run per model.
+- Order: Qwen3 8B, 4B, 14B, 32B, Llama, Haiku, Gemini. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same commit and config, and finished replies come from the cache. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 28 hours for 8B on this Mac, less for 4B. About $14 for the paid models without Gemini. Gemini adds about $6 to $56, depending on the version.
+- **Time and cost, estimated:** about 28 hours for 8B on this Mac, less for 4B. The paid final runs come to about $14: 14B $2.80, 32B $2.10, Llama $0.50, Haiku $4.40, Gemini $4.10. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
