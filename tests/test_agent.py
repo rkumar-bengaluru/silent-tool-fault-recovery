@@ -91,6 +91,13 @@ def test_unknown_tool_is_an_error_step():
     assert e.flags == [2]
 
 
+def test_done_named_as_a_tool_ends_the_episode():
+    e, chat = ep([call("update_field", UPD), call("done", {})])
+    assert e.status == "done" and len(chat.calls) == 2
+    assert e.steps[-1]["action"]["tool"] == "done"  # the log still shows which form the model used
+    assert e.steps[-1]["tool"] is None and e.steps[-1]["error"] is None  # not a service call, not an error
+
+
 def test_step_budget_exhausted():
     e, _ = ep([call("get_record", GET)] * 5, max_steps=3)
     assert e.status == "budget_exhausted" and len(e.steps) == 3

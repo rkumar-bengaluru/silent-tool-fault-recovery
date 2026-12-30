@@ -21,13 +21,14 @@ All five get done, one at a time, in this order. Each item ends with a review be
 - Rule changed on 2026-12-29, after seeing the `dev2` results and before any `testC` run: only a template that never succeeds is a problem. 14 of 18 templates succeeded 6 out of 6 times on clean with Qwen3-8B, and none 0 out of 6. High clean success is wanted here, because a failure under a fault can then be blamed on the fault. The templates and splits were not changed. `PREREGISTRATION-2.md` must state this.
 - Runs: `results/study2_runs.md`.
 
-**2. Vary the recovery message (suggestion 1)** — status: to do
+**2. Vary the recovery message (suggestion 1)** — status: in progress
 - Fix the trigger to `on_readback` and vary only the message: silent, current generic NOTICE, fault type, expected vs actual state.
 - Work out the fault type from the read-back difference, never from the injected label, which a real system wouldn't have. False alarms on delayed writes then get a realistic wrong message.
 - Try the wording on `dev2` only, then freeze it.
 - The final configs have 7 arms: the four messages, plus `never`, `on_contract` and `readback_contract` with the generic message. The last three repeat study 1's P1-P3 on 18 templates. They cost about 3% more model episodes, because they share almost every episode with the message arms.
 - Partial writes exist in only 8 of the 18 templates, so report that number next to their result.
 - Our fault type comes from read-back and gives no advice on what to do. The related paper's condition used the injected kind and added guidance. State both differences.
+- Rule changed on 2026-12-30, after the first `dev2` message run and before any `testC` run: a reply with `"tool": "done"` now ends the episode as finished. Study 1 counted it as an invalid action. In that run 159 of 744 episodes made this slip, 128 ended in `parse_failure`, and none were in the silent arm, so the old rule penalised only the arms that send a message. `PREREGISTRATION-2.md` must state this, and the final results must also be reported with these episodes counted as failures. That is stricter than study 1's rule, under which some agents went on after the error.
 - Write `PREREGISTRATION-2.md` for approval: hypotheses, primary tests, models, seeds, and power at 18 templates.
 - Done when: it is approved and committed, and the Qwen3-8B final run on `testC` is complete.
 

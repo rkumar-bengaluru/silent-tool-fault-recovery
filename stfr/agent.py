@@ -74,6 +74,8 @@ def _parse(text: str) -> dict:
     obj = json.loads(text[a:b + 1])
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
+    if obj.get("tool") == "done":  # study 2: a known slip for {"done": true}; study 1 counted it as an invalid action
+        obj["done"] = True
     if obj.get("done") is True:
         return obj
     if not isinstance(obj.get("tool"), str) or obj["tool"] not in TOOLS:
