@@ -1,6 +1,6 @@
 # Study 2 run record
 
-One entry per run. The run directories are in `results/runs/` (not in git; to be archived on Zenodo).
+One entry per run. The run directories are in `results/runs/` (not in git); `results/study2_dev_runs.tar.gz` holds a copy, and the final set goes to Zenodo.
 
 ## dev-qwen3_8b-q4_K_M-20261229T140259710354Z
 - Purpose: item 1 check, clean success per template on `dev2` (config `stfr/configs/dev2_clean.json`)
