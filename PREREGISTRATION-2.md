@@ -74,7 +74,7 @@ All tests are two-sided. "Writes" means dropped, wrong and partial writes, poole
 | S1 | success with `generic` | writes | rises with size |
 | S2 | gain of `fault_type` over `generic` | writes | falls with size (the reader's prediction) |
 
-- For S1 and S2, each template gets one number: a linear contrast over the four sizes in order, with weights -3, -1, 1, 3.
+- For S1 and S2, each template gets one number: a linear contrast over the four sizes in order, with weights -3, -1, 1, 3, scaled to the change per step up the ladder.
 - **The baseline matters for S2.** Against `silent`, the gain is close to the repair rate itself, since almost nothing is repaired in silence, so it may well rise with size. The gain over `silent` is reported next to S2.
 
 **Statistics**
@@ -121,7 +121,7 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 ## Before the freeze
 1. One `dev2` trial per model with all 7 arms and 7 faults, except Gemini, whose trial comes before its own run. Only client or reply-format problems may be fixed. **The four messages do not change.**
 2. Qwen3 14B on `dev2` on both the Mac and OpenRouter, because the size ladder uses two systems.
-3. Add the study 2 comparisons, the size contrast and the stricter score to `stfr aggregate`, with tests.
+3. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
 4. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
 
 ## Final runs
