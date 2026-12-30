@@ -1,0 +1,71 @@
+{
+  "model": "qwen/qwen3-14b",
+  "provider": "openrouter",
+  "split": "dev2",
+  "task_limit": null,
+  "faults": [
+    "clean",
+    "loud",
+    "silent_drop",
+    "silent_wrong",
+    "silent_partial",
+    "silent_read",
+    "delayed"
+  ],
+  "arms": [
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "silent"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "generic"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "fault_type"
+    },
+    {
+      "trigger": "on_readback",
+      "response": "recover",
+      "message": "diff"
+    },
+    {
+      "trigger": "never",
+      "response": "recover"
+    },
+    {
+      "trigger": "on_contract",
+      "response": "recover"
+    },
+    {
+      "trigger": "readback_contract",
+      "response": "recover"
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "threshold": 0.9,
+  "max_steps": 15,
+  "est_usd_per_episode": 0.0003,
+  "frozen": false,
+  "workers": 10,
+  "request": {
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": false
+    },
+    "top_p": 0.95,
+    "top_k": 20
+  }
+}
