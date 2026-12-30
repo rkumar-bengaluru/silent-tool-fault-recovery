@@ -97,3 +97,24 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
 ## pilot-anthropic_claude-haiku-5.5-20261230T071634353050Z
 - Purpose: check Haiku's settings through OpenRouter; 3 tasks. Commit: `5a401892cb12e35bbfbfe5214e1928d82c97e27a`
 - Result: complete, 133/133 ended as done, 100 succeeded, $0.029, all 153 paid calls answered by Anthropic
+
+## dev-anthropic_claude-haiku-5.5-20261230T071740581432Z
+- Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_haiku55.json`). Commit: `00aa4d3`
+- Result: complete, 2,436/2,436, 549 s, $0.600, all 2,932 paid calls answered by Anthropic. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54) and loud (54): 54 in every arm
+  - silent_drop (54): 2 / 2 / 52 / 2 / 52 / 53 / 52. silent_wrong (54): 1 / 1 / 23 / 1 / 43 / 53 / 50. silent_partial (24): 0 / 0 / 2 / 0 / 6 / 15 / 13
+  - silent_read (54): 35 / 45 / 45 / 35 / 35 / 35 / 35. delayed (54): 54 / 54 / 43 / 54 / 43 / 43 / 44
+
+## dev-qwen_qwen3-14b-20261230T072650116576Z
+- Purpose: as above (config `stfr/configs/dev2_full_qwen3_14b.json`), top_p 0.95 and top_k 20, 5 workers. Commit: between `98167bf` and `f5f98e6`; `stfr/` code as in `7288ea0`
+- Result: complete, 2,436/2,436, 1,157 s, $0.209, all 1,845 paid calls answered by DeepInfra (8-bit), every episode ended as done. Same order:
+  - clean (54) and loud (54): 47 in every arm
+  - silent_drop (54): 1 / 1 / 5 / 1 / 5 / 47 / 47. silent_wrong (54): 0 / 0 / 2 / 0 / 0 / 8 / 43. silent_partial (24): 0 in every arm
+  - silent_read (54): 34 in every arm. delayed (54): 47 / 47 / 44 / 47 / 44 / 36 / 35
+
+## Size ladder on `dev2` (4B, 8B, 14B, 32B; the four runs above)
+| Silent writes | 4B | 8B | 14B | 32B | Change per step | Wrong-format endings as failures |
+|---|---|---|---|---|---|---|
+| S1, success with generic | 0.025 | 0.130 | 0.040 | 0.241 | +0.056 [0.036, 0.077] | +0.053 [0.034, 0.073] |
+| S2, fault_type minus generic | 0.364 | 0.306 | 0.380 | 0.167 | -0.052 [-0.077, -0.024] | **+0.025 [0.001, 0.049]** |
+| fault_type minus silent | 0.383 | 0.429 | 0.414 | 0.401 | +0.004 [-0.013, 0.020] | +0.076 [0.052, 0.104] |
