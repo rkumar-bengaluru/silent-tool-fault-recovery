@@ -66,7 +66,8 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
 - Purpose: practice run, seed 0 (config `stfr/configs/dev2_full_qwen3_4b.json`)
 - Commit: `3aaed53b54a3e305e8aac8c59c77af5ef8c53d48`, `stfr/` unmodified
 - Machine: as above. Model: `qwen3:4b-q8_0` (8-bit), digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`
-- Result: pending
+- First run `dev-qwen3_4b-q8_0-20261230T055022995734Z` (failed): stopped after 2,110 of 2,436 episodes and 5,434 s with a TypeError. A silent_wrong fault had written text into an account balance, and a later transfer from that account crashed the service. Fixed in `7288ea0a003eb349ab2a195e2d70fb66021624df`: the transfer now returns an error. The runs that finished never reached this case
+- Second run, after the fix, with the finished replies from the cache. Result: pending
 
 ## dev-meta-llama_llama-3.1-8b-instruct-20261230T064304245488Z
 - Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_llama31_8b.json`), 10 workers
