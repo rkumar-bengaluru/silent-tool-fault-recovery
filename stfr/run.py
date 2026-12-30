@@ -52,7 +52,7 @@ def default_chat(cfg, *, cache, tracker, run_id, final):
         raise ModelUnavailable(f"Ollama not reachable at {url}") from e
     if cfg["model"] not in {m.get("name") for m in tags.get("models", [])}:
         raise ModelUnavailable(f"model {cfg['model']} not installed in Ollama")
-    return OllamaChat(cfg["model"], base_url=url, cache=cache)
+    return OllamaChat(cfg["model"], base_url=url, cache=cache, options=cfg.get("options"))
 
 
 def _git_dirty() -> str:

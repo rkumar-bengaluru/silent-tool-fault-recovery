@@ -143,3 +143,11 @@ def test_ollama_retries_dropped_connections_then_gives_up(tmp_path):
     assert sleeps == [2, 8, 30]
     with pytest.raises(ModelUnavailable):
         chat([drop(httpx.ConnectError)] * 5, []).chat(MSGS, seed=0)
+
+
+def test_ollama_options_are_sent_and_leave_the_default_request_unchanged(tmp_path):
+    sent = []
+    h = lambda r: sent.append(json.loads(r.content)["options"]) or httpx.Response(200, json={"message": {"content": DONE}})
+    for o in (None, {"num_ctx": 8192}):
+        OllamaChat("m", cache=Cache(tmp_path), client=httpx.Client(transport=httpx.MockTransport(h)), options=o).chat(MSGS, seed=0)
+    assert sent == [{"temperature": 0.7, "seed": 0}, {"temperature": 0.7, "seed": 0, "num_ctx": 8192}]

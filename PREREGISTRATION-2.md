@@ -26,11 +26,12 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 
 - Only the middle sentence of the notice changes. Its opening and its closing advice are the same in every message.
 - The fault type is worked out from the read-back difference, never from the injected label. A delayed write therefore gets a realistic but wrong message.
-- `never` and `silent` give the same episodes by construction (186 of 186 on `dev2`). Both are kept so each comparison names its own baseline.
+- `never` and `silent` give the same episodes by construction (348 of 348 on `dev2`, for every model). Both are kept so each comparison names its own baseline.
 - **Seeds:** 200 and 201; the two closed models also use 202. None was used in study 1 or in development.
 - **Size per model:** 1,160 (task, fault) pairs. Partial writes need a transfer or a create, so they exist in 8 of 18 templates and 100 of 180 pairs are skipped. That is 16,240 episodes with 2 seeds, or 24,360 with 3. Most share the same model replies.
 - **Sampling:** all Qwen models use top_p 0.95 and top_k 20. Ollama sets these by default for Qwen3, so the OpenRouter configs set the same values. The first 14B check on `dev2` (2026-12-29) did not.
 - **Haiku** gets study 1's settings through OpenRouter: thinking off, low effort, at most 1,024 output tokens, no JSON mode. It takes no seed or temperature, so each seed is a separate sample.
+- **Local models:** Ollama 0.40.1, context 8,192 and at most 1,024 output tokens, set in the frozen configs. The `dev2` runs used Ollama's default context of 4,096, and the longest call took 3,664. Ollama cuts longer prompts without an error, so the limit was raised. The version is checked before and after each run, and any call above 8,000 tokens is reported.
 - **Settings:** temperature 0.7 where the provider accepts one, thinking off, 15 steps at most, contract and read-back as in study 1.
 
 ## Models
@@ -46,7 +47,7 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | Gemini, version open | our own key | n/a | second closed model, 3 seeds |
 
 - 32B replaces the suggested 30B, because Qwen3-30B is a mixture-of-experts model and would mix architecture with size.
-- **Gemini is decided last, on budget only.** Its design is fixed here. The version is committed to this file before its run, and the choice may not depend on the results of the other models. If it is not run, the paper says so.
+- **Gemini is decided last, on budget only.** Its design is fixed here. The version is committed to this file before its run, and the choice may not depend on the results of the other models. If it is not run, the paper says so, and the reader's request for a second frontier model is then only met by repeating Haiku with 3 seeds. Adding Gemini may need a config or a client. No other code changes for it, and the commit is reported.
 - Haiku is the small model of its family, so the paper does not claim results for the largest closed models.
 - No model is dropped because of its results.
 - **Why both Llama and Gemma.** The reader suggested one of them. Llama 3.1 8B came first, and on `dev2` it solved only 20 of 54 tasks with no fault (Qwen3 8B: 52), because it often used wrong record ids or made extra changes. A failure under a fault is then hard to blame on the fault. Gemma 3 12B was added on 2026-12-30 for that reason, before it had been run and before any `testC` run. Llama stays, because dropping it for a low score would be choosing results. Both are reported, whatever Gemma's score.
@@ -86,6 +87,14 @@ All tests are two-sided. "Writes" means dropped, wrong and partial writes, poole
 - Sign-flip permutation test on template means (10,000 flips, seed 0), and a 95% bootstrap interval that resamples templates. Holm correction within each family.
 - The three families answer separate questions, so there is no correction across them. The paper says this.
 
+**What we will conclude** (fixed now, so that it is not chosen after the results)
+- **Which score decides.** The main score decides. A primary is called supported only if its Holm p is below 0.05 under the main score and the difference has the same sign under the stricter score. If the signs differ, the paper says the result depends on the finishing rule, and the abstract makes no claim from it.
+- **Size.** "Rises (falls) with size" is claimed only if S1 (S2) is supported and both within-environment steps have that sign under the main score. Otherwise the paper reports differences between these four runs, not an effect of size.
+- **S2 is not independent of S1.** If success with `fault_type` is about the same at every size, the gain shrinks because `generic` improves, and the paper says so.
+- **Study 1's results.** P1, P2 or P3 is called repeated if it is supported and has study 1's sign.
+- **No significant difference** is not read as no difference. The interval is reported.
+- **A run that cannot be completed** with its frozen config, for example because the endpoint is withdrawn, is not analysed and is reported as not run. If it is a ladder model, S1 and S2 are not tested.
+
 ## Secondary and descriptive
 - M1-M4 and P1-P3 for every other model, with Holm within model and family, labelled exploratory.
 - Every comparison per fault, with the number of templates (8 for partial writes).
@@ -120,9 +129,9 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 | P2 | +0.037 | [0.000, 0.093] | 0.108 | 0.082 |
 | P3 | +0.035 | [0.014, 0.057] | 0.049 | 0.037 |
 
-- The last column uses 18 templates, 80% power and the strictest Holm step (alpha 0.0125 for M, 0.0167 for P). It is probably cautious: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
+- The last column uses 18 templates, 80% power and the strictest Holm step (alpha 0.0125 for M, 0.0167 for P). It uses a normal approximation, which is about 9% too small with 18 templates. It is still probably cautious overall: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
 - **M4 is the weakest test.** Its `dev2` effect is slightly below what we can reliably detect.
-- **P2 will probably not reach significance**, as in study 1. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
+- **P2 will probably not reach significance**, as in study 1. Only 2 of 18 templates moved on `dev2`, and a sign-flip test needs at least 7 moving the same way to get below 0.0167. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
 - **Two results depend on the finishing rule.** With wrong-format endings counted as failures, M3 falls to +0.031 [-0.062, 0.120] and P3 changes sign to -0.037 [-0.073, -0.001]. M1, M2, M4 and P1 keep their direction, and their intervals exclude 0 under both rules.
 - **S1** on `dev2`: 0.025, 0.130, 0.040, 0.241 from 4B to 32B, +0.056 per step [0.036, 0.077], smallest detectable 0.033.
 - **S2** on `dev2`: 0.364, 0.306, 0.380, 0.167, -0.052 per step [-0.077, -0.024], smallest detectable 0.043. The fall is not steady and comes mostly from 32B. With wrong-format endings counted as failures it changes sign, to +0.025 [0.001, 0.049], because 4B makes that slip most.
@@ -143,13 +152,13 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 
 ## Before the freeze
 1. Done, except for Gemini, whose trial comes before its own run: one `dev2` trial per model with all 7 arms and 7 faults. Only client or reply-format problems may be fixed. **The four messages do not change.**
-2. Done: the comparisons, the size contrast and the stricter score are in `stfr/study2.py`, with tests.
-3. Fill in the missing estimates here, then owner approval, commit, and frozen configs.
+2. Done: the comparisons, the size contrast and the stricter score and the secondary analyses are in `stfr/study2.py`, with tests. Study 2 is analysed only with this file.
+3. Fill in the missing estimates here, then owner approval, commit, and frozen configs named `frozen2_*.json`. They are the `dev2_full_*` configs with split `testC` and the final seeds, and for the local models the context and output limits above.
 
 ## Final runs
 - Order: Qwen3 8B, 4B, 14B, 32B, Llama, Gemma, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same config, and finished replies come from the cache. The commit is the same too, unless the stop was caused by a bug, in which case the fix is described. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
+- **Time and cost, estimated:** about 25 to 29 hours for 8B on this Mac, and about 12 for 4B. The paid final runs come to about $10 without Gemini, scaled from the real cost of the `dev2` runs: 14B $1.40, 32B $1.00, Llama $0.60, Gemma $0.55, Haiku $6.00. All development runs together cost $1.21.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
