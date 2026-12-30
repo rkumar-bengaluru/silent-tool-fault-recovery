@@ -52,3 +52,18 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
   | silent_wrong | 54 | 0 / 0 / 5 / 19 | 0 / 0 / 3 / 11 |
   | silent_partial | 24 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
   | delayed | 54 | 52 / 46 / 40 / 40 | 52 / 24 / 29 / 31 |
+
+## dev-qwen3_8b-q8_0-20261230T051342927154Z
+- Purpose: practice run of the full study 2 design on `dev2`, seed 0 (config `stfr/configs/dev2_full_qwen3_8b.json`)
+- Commit: `6ebf3d129f2fa3afd5e6c9c1799f925e50f56ed7`, `stfr/` unmodified at the start; analysis added while it ran
+- Machine and model: as in the runs above, same digest
+- Result: complete, 2,436/2,436, 2,190 s (message-arm replies came from the cache), no parse failures. Estimates are in `PREREGISTRATION-2.md`. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 52 in every arm. loud (54): 51 in every arm
+  - silent_drop (54): 1 / 1 / 17 / 1 / 17 / 51 / 50. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 5 / 19. silent_partial (24): 0 in every arm
+  - silent_read (54): 36 / 38 / 38 / 36 / 36 / 36 / 36. delayed (54): 52 / 52 / 46 / 52 / 46 / 40 / 40
+
+## Qwen3 4B, full design on `dev2`
+- Purpose: practice run, seed 0 (config `stfr/configs/dev2_full_qwen3_4b.json`)
+- Commit: `3aaed53b54a3e305e8aac8c59c77af5ef8c53d48`, `stfr/` unmodified
+- Machine: as above. Model: `qwen3:4b-q8_0` (8-bit), digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`
+- Result: pending

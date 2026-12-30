@@ -112,10 +112,15 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 | M2 | +0.398 | [0.324, 0.475] | 0.166 | 0.131 |
 | M3 | +0.093 | [0.052, 0.133] | 0.091 | 0.072 |
 | M4 | -0.222 | [-0.370, -0.093] | 0.302 | 0.238 |
+| P1 | +0.123 | [0.071, 0.179] | 0.124 | 0.095 |
+| P2 | +0.037 | [0.000, 0.093] | 0.108 | 0.082 |
+| P3 | +0.035 | [0.014, 0.057] | 0.049 | 0.037 |
 
-- The last column uses 18 templates, 80% power and alpha 0.0125, the strictest Holm step. It is probably cautious: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
+- The last column uses 18 templates, 80% power and the strictest Holm step (alpha 0.0125 for M, 0.0167 for P). It is probably cautious: `dev2` has 3 tasks per template and one seed, `testC` has 10 and two.
 - **M4 is the weakest test.** Its `dev2` effect is slightly below what we can reliably detect.
-- P1-P3, S1 and S2 have no `dev2` estimate yet. The trials below provide one.
+- **P2 will probably not reach significance**, as in study 1. The contract flags 22 of 54 wrong reads, but success moves only from 36 to 38, because the agent rarely acts on the flag. It stays a primary because it repeats study 1.
+- **Two results depend on the finishing rule.** With wrong-format endings counted as failures, M3 falls to +0.031 [-0.062, 0.120] and P3 changes sign to -0.037 [-0.073, -0.001]. M1, M2, M4 and P1 keep their direction, and their intervals exclude 0 under both rules.
+- S1 and S2 have no `dev2` estimate yet. The trials below provide one.
 
 **Changed after seeing `dev2`:** a template is now a problem only if it never succeeds on clean. The first rule also rejected templates that always succeed, but 14 of 18 did so with Qwen3 8B. High clean success is wanted, because a failure can then be blamed on the fault. Templates and splits did not change.
 
@@ -128,7 +133,7 @@ Qwen3 8B, 54 tasks, one seed. These results shaped the hypotheses above, so `dev
 ## Final runs
 - Order: Qwen3 8B, 4B, 14B, 32B, Llama, Haiku, then Gemini if approved. One run per model. The owner checks the OpenRouter credit before the first paid run.
 - If a run stops for a technical reason, it is restarted with the same commit and config, and finished replies come from the cache. Both run directories are kept and the restart is reported.
-- **Time and cost, estimated:** about 28 hours for 8B on this Mac, less for 4B. The paid final runs come to about $10 without Gemini: 14B $2.80, 32B $2.10, Llama $0.50, Haiku $4.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
+- **Time and cost, estimated:** about 25 hours for 8B on this Mac, less for 4B. The paid final runs come to about $10 without Gemini: 14B $2.80, 32B $2.10, Llama $0.50, Haiku $4.40. Gemini would add about $4 with 2.5 Flash-Lite, and more with a larger version. The `dev2` trials add about $2. Based on call counts and lengths from Qwen3 8B and OpenRouter prices on 2026-12-30.
 
 ## Limits to state in the paper
 - `testC` has new tasks from the same 18 templates used in development. It tests new instances, not new kinds of task.
