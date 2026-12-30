@@ -54,5 +54,5 @@ All five get done, one at a time, in this order. Each item ends with a review be
 3. Send the paper to the reader who made the suggestions, for review.
 
 **Open decisions**
-- None for Gemini: 2.5 Flash-Lite through our own OpenRouter key (decided 2026-12-30). The owner checks the credit before the first paid run.
+- Gemini: version and budget are decided last, on budget only, with our own key. The rest of its design is fixed in `PREREGISTRATION-2.md`. The owner checks the OpenRouter credit before the first paid run.
 - Haiku through OpenRouter (same credit) or a Claude API key, as in study 1.
