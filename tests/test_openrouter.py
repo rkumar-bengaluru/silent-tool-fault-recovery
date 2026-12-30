@@ -35,6 +35,15 @@ def test_request_locks_the_provider_and_reply_is_charged_and_cached(tmp_path):
     assert c.tracker.spent() == pytest.approx(0.001) and c.providers == {"DeepInfra": 1}
 
 
+def test_null_in_request_is_not_sent_but_each_seed_stays_its_own_sample(tmp_path):
+    sent = []
+    c = OpenRouterChat("anthropic/claude-haiku-5.5", request={**REQ, "seed": None, "temperature": None, "response_format": None},
+                       cache=Cache(tmp_path / "cache"), run_id="r", tracker=CostTracker(tmp_path / "cost.json"),
+                       client=httpx.Client(transport=httpx.MockTransport(lambda r: sent.append(json.loads(r.content)) or ok())))
+    assert [c.chat(MSGS, seed=s).cached for s in (1, 2, 1)] == [False, False, True]
+    assert len(sent) == 2 and not {"seed", "temperature", "response_format"} & sent[0].keys() and sent[0]["max_tokens"] == 1024
+
+
 @pytest.mark.parametrize("prov", [{}, {"only": ["a", "b"], "allow_fallbacks": False}, {"only": ["a"]}])
 def test_unlocked_provider_is_refused(tmp_path, prov):
     with pytest.raises(ValueError):

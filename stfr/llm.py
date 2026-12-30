@@ -179,7 +179,8 @@ class ClaudeChat:
 
 class OpenRouterChat:
     """Thread-safe. `request` is the config's extra request body; it must lock one provider endpoint, because
-    OpenRouter otherwise moves between providers that serve the same model at different precisions."""
+    OpenRouter otherwise moves between providers that serve the same model at different precisions. A null in it
+    means "do not send this" (Claude takes no seed or temperature); the seed still separates the cached samples."""
     URL = "https://openrouter.ai/api/v1/chat/completions"
 
     def __init__(self, model: str, *, request: dict, cache: Cache, tracker: CostTracker, run_id: str,
@@ -207,7 +208,7 @@ class OpenRouterChat:
                 return Reply(**hit, cached=True)
             # shortcut: calls in flight are not held against the cap, so it can be passed by one call per worker
             self.tracker.check(self._last_cost, reservation_id=self.run_id if self.final else None)
-            d = self._post(body)
+            d = self._post({k: v for k, v in body.items() if self.request.get(k, v) is not None})
             u = d["usage"]
             reply = Reply(d["choices"][0]["message"].get("content") or "", u["prompt_tokens"], u["completion_tokens"],
                           u["cost"])

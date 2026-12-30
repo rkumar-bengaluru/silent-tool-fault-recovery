@@ -55,4 +55,4 @@ All five get done, one at a time, in this order. Each item ends with a review be
 
 **Open decisions**
 - Gemini: version and budget are decided last, on budget only, with our own key. The rest of its design is fixed in `PREREGISTRATION-2.md`. The owner checks the OpenRouter credit before the first paid run.
-- Haiku through OpenRouter (same credit) or a Claude API key, as in study 1.
+- Haiku runs through OpenRouter, Anthropic's endpoint only (decided 2026-12-30).
