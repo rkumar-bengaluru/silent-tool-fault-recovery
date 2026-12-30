@@ -38,7 +38,11 @@ def _task_diffs(rows: list[dict], arm: str, base: str) -> list[float]:
 
 def cluster_bootstrap_diff(rows: list[dict], arm: str, base: str, *, n=10_000, seed=0) -> tuple[float, float, float]:
     """Mean success(arm) - success(base) with a 95% percentile CI, resampling clusters (pairing: see _task_diffs)."""
-    diffs = _task_diffs(rows, arm, base)
+    return bootstrap_mean(_task_diffs(rows, arm, base), n=n, seed=seed)
+
+
+def bootstrap_mean(diffs: list[float], *, n=10_000, seed=0) -> tuple[float, float, float]:
+    """Mean of one value per cluster with a 95% percentile CI, resampling clusters."""
     rng = random.Random(seed)
     means = sorted(sum(rng.choices(diffs, k=len(diffs))) / len(diffs) for _ in range(n))
     return sum(diffs) / len(diffs), means[int(0.025 * (n - 1))], means[int(0.975 * (n - 1) + 0.5)]
@@ -46,7 +50,11 @@ def cluster_bootstrap_diff(rows: list[dict], arm: str, base: str, *, n=10_000, s
 
 def permutation_p(rows: list[dict], arm: str, base: str, *, n=10_000, seed=0) -> float:
     """Two-sided sign-flip permutation test on the per-cluster mean differences."""
-    diffs = _task_diffs(rows, arm, base)
+    return sign_flip_p(_task_diffs(rows, arm, base), n=n, seed=seed)
+
+
+def sign_flip_p(diffs: list[float], *, n=10_000, seed=0) -> float:
+    """Two-sided sign-flip permutation test that the mean of one value per cluster is 0."""
     if not any(diffs):
         return 1.0
     rng, obs = random.Random(seed), abs(sum(diffs))

@@ -103,7 +103,8 @@ uv run stfr final --config stfr/configs/frozen_claude.json
 | `claude-haiku-5-5` | 3420 | about 3 h | about $0.91 |
 
 A final run refuses to start if `stfr/` has uncommitted changes, if its seeds overlap the dev seeds, or
-if it already ran once (`results/final_<split>_<model>.lock`). Local sampling is not guaranteed to be
+if it already ran once (`results/final_<split>_<model>.lock`). If a final run stopped before the end and is no
+longer running, `--restart` runs the same config again; finished replies come from the cache. Local sampling is not guaranteed to be
 bit-exact across machines and Ollama versions, so a re-run may give different episodes; the paper's
 episodes are the Zenodo logs. Use `stfr dev --config stfr/configs/dev.json` for development runs.
 

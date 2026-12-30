@@ -68,6 +68,15 @@ def _split_size(name: str) -> int:
     return sum(1 for l in (DATA / f"{name}.jsonl").read_text().splitlines() if l)  # counts without loading a sealed split
 
 
+def _stopped(run_dir: Path, cfg: dict) -> bool:
+    """True for a final run of this config that did not finish. A power cut leaves no summary.json, and neither does a
+    run that is still going, so --restart is the user's word that it is not."""
+    if not (run_dir / "config.json").is_file() or json.loads((run_dir / "config.json").read_text()) != cfg:
+        return False
+    s = run_dir / "summary.json"
+    return not s.exists() or json.loads(s.read_text())["complete"] is False
+
+
 def _episodes(cfg, tasks, seeds):
     for t in tasks:
         for f in cfg["faults"]:
@@ -110,6 +119,7 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
     ap.add_argument("--config")
     ap.add_argument("--project-config", help="pilot: config to project the cost and time of")
     ap.add_argument("--results", help="aggregate: output directory; assets: directory holding results.json")
+    ap.add_argument("--restart", action="store_true", help="final: run again after a stopped, incomplete final run that is no longer running")
     ap.add_argument("runs", nargs="*", help="aggregate: run directories")
     a = ap.parse_args(argv)
     if a.mode == "aggregate":
@@ -159,8 +169,8 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
             return refuse("a paid final run needs est_usd_per_episode > 0 to reserve")
         if (git_status or _git_dirty)():
             return refuse("stfr/ has uncommitted changes (or git status failed)")
-        if lock.exists():
-            return refuse(f"{lock.name} exists: the final run happens once")
+        if lock.exists() and not (a.restart and _stopped(res / "runs" / lock.read_text(), cfg)):
+            return refuse(f"{lock.name} exists: the final run happens once (--restart is only for an incomplete run of the same config)")
         dev_seeds = {s for p in cdir.glob("dev*.json") for s in json.loads(p.read_text())["seeds"]}
         if dev_seeds & set(seeds):
             return refuse(f"final seeds overlap dev seeds: {sorted(dev_seeds & set(seeds))}")

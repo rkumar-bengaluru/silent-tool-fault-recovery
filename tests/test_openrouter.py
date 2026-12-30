@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from stfr import run
-from stfr.llm import BudgetExceeded, Cache, CostTracker, ModelUnavailable, OpenRouterChat
+from stfr.llm import BudgetExceeded, Cache, CostTracker, ModelUnavailable, OllamaChat, OpenRouterChat
 from tests.test_run import DONE, _root, cfg, final_cfg, go  # noqa: F401  (_root is an autouse fixture)
 
 REQ = {"provider": {"only": ["deepinfra/fp8"], "allow_fallbacks": False}, "reasoning": {"enabled": False}}
@@ -33,6 +33,15 @@ def test_request_locks_the_provider_and_reply_is_charged_and_cached(tmp_path):
     assert sent[0]["provider"] == REQ["provider"] and sent[0]["reasoning"] == {"enabled": False}
     assert (sent[0]["seed"], sent[0]["model"], sent[0]["messages"]) == (7, "qwen/qwen3-14b", MSGS)
     assert c.tracker.spent() == pytest.approx(0.001) and c.providers == {"DeepInfra": 1}
+
+
+def test_null_in_request_is_not_sent_but_each_seed_stays_its_own_sample(tmp_path):
+    sent = []
+    c = OpenRouterChat("anthropic/claude-haiku-5.5", request={**REQ, "seed": None, "temperature": None, "response_format": None},
+                       cache=Cache(tmp_path / "cache"), run_id="r", tracker=CostTracker(tmp_path / "cost.json"),
+                       client=httpx.Client(transport=httpx.MockTransport(lambda r: sent.append(json.loads(r.content)) or ok())))
+    assert [c.chat(MSGS, seed=s).cached for s in (1, 2, 1)] == [False, False, True]
+    assert len(sent) == 2 and not {"seed", "temperature", "response_format"} & sent[0].keys() and sent[0]["max_tokens"] == 1024
 
 
 @pytest.mark.parametrize("prov", [{}, {"only": ["a", "b"], "allow_fallbacks": False}, {"only": ["a"]}])
@@ -64,7 +73,7 @@ def test_gives_up_after_retries_and_never_retries_a_refusal(tmp_path):
     calls = []
     def handler(code):
         return lambda r: calls.append(code) or httpx.Response(code, json={"error": {"code": code, "message": "no"}})
-    for code, n in ((503, 5), (402, 1), (401, 1)):
+    for code, n in ((503, len(OpenRouterChat.DELAYS) + 1), (402, 1), (401, 1)):
         calls.clear()
         with pytest.raises(ModelUnavailable):
             make(tmp_path, handler(code)).chat(MSGS, seed=0)
@@ -118,3 +127,19 @@ def test_workers_and_paid_final_are_guarded(tmp_path):
     assert go(tmp_path, "dev", cfg(tmp_path, workers=4)) == 2  # Ollama: one call at a time
     p = final_cfg(tmp_path, provider="openrouter", est_usd_per_episode=0.0)
     assert go(tmp_path, "final", p, git_status=lambda: "") == 2
+
+
+def test_ollama_retries_dropped_connections_then_gives_up(tmp_path):
+    good = lambda r: httpx.Response(200, json={"message": {"content": DONE}})
+    def drop(err):
+        def f(r):
+            raise err("gone", request=r)
+        return f
+    def chat(script, sleeps):
+        return OllamaChat("m", cache=Cache(tmp_path / str(len(script))), sleep=sleeps.append,
+                          client=httpx.Client(transport=httpx.MockTransport(lambda r: script.pop(0)(r))))
+    sleeps = []
+    assert chat([drop(httpx.ReadError), drop(httpx.ConnectError), drop(httpx.WriteError), good], sleeps).chat(MSGS, seed=0).text == DONE
+    assert sleeps == [2, 8, 30]
+    with pytest.raises(ModelUnavailable):
+        chat([drop(httpx.ConnectError)] * 5, []).chat(MSGS, seed=0)

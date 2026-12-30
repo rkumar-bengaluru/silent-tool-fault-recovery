@@ -69,11 +69,21 @@ class Episode:
     message: str = "generic"
 
 
+def _shallow(o, depth=50) -> bool:
+    return depth > 0 and all(_shallow(v, depth - 1) for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else ()))
+
+
 def _parse(text: str) -> dict:
     a, b = text.find("{"), text.rfind("}")  # tolerate prose / code fences around the object
-    obj = json.loads(text[a:b + 1])
+    try:
+        obj = json.loads(text[a:b + 1])
+    except RecursionError:
+        raise ValueError("reply is nested too deeply") from None
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
+    if not _shallow(obj):  # it would parse, but copying it into the log would hit the recursion limit
+        raise ValueError("reply is nested too deeply")
+    json.dumps(obj, ensure_ascii=False).encode()  # half a surrogate pair cannot be sent back; UnicodeError is a ValueError
     if obj.get("tool") == "done":  # study 2: a known slip for {"done": true}; study 1 counted it as an invalid action
         obj["done"] = True
     if obj.get("done") is True:
@@ -118,8 +128,8 @@ def run_episode(task: Task, chat, *, fault: Fault, slot: int, trigger: str, resp
             break
         tool, args = act["tool"], act.get("args", {})
         conf = act.get("confidence")  # missing / non-numeric / NaN / inf -> 1.0; finite values clamped to [0, 1]
-        conf = 1.0 if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not math.isfinite(conf) \
-            else min(1.0, max(0.0, float(conf)))
+        conf = 1.0 if isinstance(conf, bool) or not isinstance(conf, (int, float)) or conf != conf or math.inf in (conf, -conf) \
+            else float(min(1, max(0, conf)))  # clamp first: a huge int does not fit a float
         before = base.snapshot() if TOOLS[tool].kind == "write" else None
         res = err = None
         try:

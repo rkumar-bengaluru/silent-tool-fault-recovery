@@ -87,6 +87,25 @@ def test_final_refuses_unfrozen_or_dirty_or_repeat(tmp_path):
     assert not (tmp_path / "results" / "runs").exists()
 
 
+def test_restart_only_after_an_incomplete_final_run_of_the_same_config(tmp_path):
+    clean, p = lambda: "", final_cfg(tmp_path, task_limit=1)
+    assert go(tmp_path, "final", p, Chat(fail_after=2), git_status=clean) == 3
+    assert go(tmp_path, "final", p, git_status=clean) == 2  # not without the flag
+    other = final_cfg(tmp_path, task_limit=2)
+    assert go(tmp_path, "final", other, extra=["--restart"], git_status=clean) == 2  # not with another config
+    p = final_cfg(tmp_path, task_limit=1)
+    assert go(tmp_path, "final", p, extra=["--restart"], git_status=clean) == 0
+    assert go(tmp_path, "final", p, extra=["--restart"], git_status=clean) == 2  # it is complete now
+    assert len(list((tmp_path / "results" / "runs").iterdir())) == 2  # the stopped run is kept
+
+
+def test_restart_after_a_power_cut_that_left_no_summary(tmp_path):
+    clean, p = lambda: "", final_cfg(tmp_path, task_limit=1)
+    assert go(tmp_path, "final", p, Chat(fail_after=2), git_status=clean) == 3
+    next((tmp_path / "results" / "runs").glob("*/summary.json")).unlink()
+    assert go(tmp_path, "final", p, extra=["--restart"], git_status=clean) == 0
+
+
 def test_final_refuses_dev_seeds(tmp_path):
     assert go(tmp_path, "final", final_cfg(tmp_path, seeds=[1, 100]), git_status=lambda: "") == 2
     assert not (tmp_path / "results" / "final_testA_qwen3_4b-q4_K_M.lock").exists()

@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 
 import pytest
 
@@ -139,3 +140,17 @@ def test_step_before_is_dict_for_writes_and_none_for_reads(monkeypatch):
     assert seen[0].before is None and seen[1].before["orders"]["o1"]["status"] == "pending"
     e, _ = ep([call("update_field", UPD), DONE], "on_readback")  # clean write: no ValueError, no flag
     assert e.flags == []
+
+
+@pytest.mark.parametrize("bad", ['{"tool": "get_record", "args": ' + '{"a": ' * n + "1" + "}" * n + "}" for n in (300, 200_000)]
+                         + ['{"tool": "get_record", "args": {"collection": "orders", "id": "\\ud800"}}'])
+def test_reply_that_cannot_be_logged_or_sent_is_an_invalid_action(bad):
+    e, _ = ep([bad, DONE])
+    assert e.status == "done" and e.steps[0]["error"].startswith("invalid action")
+    json.dumps(asdict(e))
+
+
+@pytest.mark.parametrize("conf, want", [(10 ** 400, 1.0), (-10 ** 400, 0.0), (0.4, 0.4), (float("nan"), 1.0), (float("-inf"), 1.0)])
+def test_confidence_of_any_size(conf, want):
+    e, _ = ep([call("get_record", GET, conf), DONE])
+    assert e.steps[0]["confidence"] == want

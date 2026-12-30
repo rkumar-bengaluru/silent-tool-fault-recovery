@@ -52,3 +52,76 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
   | silent_wrong | 54 | 0 / 0 / 5 / 19 | 0 / 0 / 3 / 11 |
   | silent_partial | 24 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
   | delayed | 54 | 52 / 46 / 40 / 40 | 52 / 24 / 29 / 31 |
+
+## dev-qwen3_8b-q8_0-20261230T051342927154Z
+- Purpose: practice run of the full study 2 design on `dev2`, seed 0 (config `stfr/configs/dev2_full_qwen3_8b.json`)
+- Commit: `6ebf3d129f2fa3afd5e6c9c1799f925e50f56ed7`, `stfr/` unmodified at the start; analysis added while it ran
+- Machine and model: as in the runs above, same digest
+- Result: complete, 2,436/2,436, 2,190 s (message-arm replies came from the cache), no parse failures. Estimates are in `PREREGISTRATION-2.md`. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 52 in every arm. loud (54): 51 in every arm
+  - silent_drop (54): 1 / 1 / 17 / 1 / 17 / 51 / 50. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 5 / 19. silent_partial (24): 0 in every arm
+  - silent_read (54): 36 / 38 / 38 / 36 / 36 / 36 / 36. delayed (54): 52 / 52 / 46 / 52 / 46 / 40 / 40
+
+## Qwen3 4B, full design on `dev2`
+- Purpose: practice run, seed 0 (config `stfr/configs/dev2_full_qwen3_4b.json`)
+- Commit: `3aaed53b54a3e305e8aac8c59c77af5ef8c53d48`, `stfr/` unmodified
+- Machine: as above. Model: `qwen3:4b-q8_0` (8-bit), digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`
+- First run `dev-qwen3_4b-q8_0-20261230T055022995734Z` (failed): stopped after 2,110 of 2,436 episodes and 5,434 s with a TypeError. A silent_wrong fault had written text into an account balance, and a later transfer from that account crashed the service. Fixed in `7288ea0a003eb349ab2a195e2d70fb66021624df`: the transfer now returns an error. The runs that finished never reached this case
+- Second run `dev-qwen3_4b-q8_0-20261230T072142481891Z`, commit `7288ea0`: complete, 2,436/2,436, 891 s with the finished replies from the cache, no parse failures. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 52 in every arm. loud (54): 49 in every arm
+  - silent_drop (54): 1 / 1 / 3 / 1 / 3 / 47 / 48. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 3 / 16. silent_partial (24): 0 in every arm
+  - silent_read (54): 36 / 38 / 38 / 36 / 36 / 36 / 36. delayed (54): 52 / 52 / 48 / 52 / 48 / 42 / 42
+- 939 of the 2,436 episodes ended with `"tool": "done"`. With those counted as failures, readback_contract vs never on delayed is -0.56 instead of -0.07
+
+## dev-meta-llama_llama-3.1-8b-instruct-20261230T064304245488Z
+- Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_llama31_8b.json`), 10 workers
+- Commit: `acaf1ebd7de962fe7f33ac39cc38f29b6398d809`, `stfr/` unmodified. All 4,357 paid calls answered by DeepInfra (8-bit)
+- Result: complete, 2,436/2,436, 451 s, $0.089. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 20 in every arm. loud (54): 14 in every arm
+  - silent_drop (54): 3 / 3 / 9 / 3 / 9 / 14 / 13. silent_wrong (54): 0 / 0 / 1 / 0 / 1 / 3 / 7. silent_partial (24): 1 / 1 / 2 / 1 / 2 / 1 / 1
+  - silent_read (54): 17 / 18 / 18 / 17 / 17 / 17 / 17. delayed (54): 21 / 21 / 16 / 21 / 16 / 21 / 15
+- Low success without any fault: 8 of 18 templates 0/3 on clean. The logs show wrong record ids and extra changes, not a format or client problem
+
+## dev-qwen_qwen3-32b-20261230T065035237457Z
+- Purpose: as above (config `stfr/configs/dev2_full_qwen3_32b.json`), top_p 0.95 and top_k 20, 10 workers
+- Commit: `acaf1ebd7de962fe7f33ac39cc38f29b6398d809`, `stfr/` unmodified. All 2,108 paid calls answered by DeepInfra (8-bit)
+- Result: complete, 2,436/2,436, 1,302 s, $0.152, every episode ended as done. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 49 in every arm. loud (54): 47 in every arm
+  - silent_drop (54): 1 / 1 / 27 / 1 / 27 / 48 / 47. silent_wrong (54): 0 / 0 / 5 / 0 / 3 / 4 / 26. silent_partial (24): 0 in every arm
+  - silent_read (54): 37 / 38 / 38 / 37 / 37 / 37 / 37. delayed (54): 49 / 49 / 48 / 49 / 48 / 39 / 39
+
+## dev-qwen_qwen3-14b-20261230T071217072875Z (failed)
+- Commit: `5a401892cb12e35bbfbfe5214e1928d82c97e27a`. Stopped after 240 s with 0 episodes logged, 53 paid calls, $0.005: DeepInfra returned HTTP 429 for longer than the client's 100 s of retries
+- Fix: retries now cover about 14 minutes (`00aa4d3d303602ce31794c9417b69602ecbdce89`), and 14B uses 5 workers
+
+## pilot-anthropic_claude-haiku-5.5-20261230T071634353050Z
+- Purpose: check Haiku's settings through OpenRouter; 3 tasks. Commit: `5a401892cb12e35bbfbfe5214e1928d82c97e27a`
+- Result: complete, 133/133 ended as done, 100 succeeded, $0.029, all 153 paid calls answered by Anthropic
+
+## dev-anthropic_claude-haiku-5.5-20261230T071740581432Z
+- Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_haiku55.json`). Commit: `00aa4d3`
+- Result: complete, 2,436/2,436, 549 s, $0.600, all 2,932 paid calls answered by Anthropic. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54) and loud (54): 54 in every arm
+  - silent_drop (54): 2 / 2 / 52 / 2 / 52 / 53 / 52. silent_wrong (54): 1 / 1 / 23 / 1 / 43 / 53 / 50. silent_partial (24): 0 / 0 / 2 / 0 / 6 / 15 / 13
+  - silent_read (54): 35 / 45 / 45 / 35 / 35 / 35 / 35. delayed (54): 54 / 54 / 43 / 54 / 43 / 43 / 44
+
+## dev-qwen_qwen3-14b-20261230T072650116576Z
+- Purpose: as above (config `stfr/configs/dev2_full_qwen3_14b.json`), top_p 0.95 and top_k 20, 5 workers. Commit: `050621c`
+- Result: complete, 2,436/2,436, 1,157 s, $0.209, all 1,845 paid calls answered by DeepInfra (8-bit), every episode ended as done. Same order:
+  - clean (54) and loud (54): 47 in every arm
+  - silent_drop (54): 1 / 1 / 5 / 1 / 5 / 47 / 47. silent_wrong (54): 0 / 0 / 2 / 0 / 0 / 8 / 43. silent_partial (24): 0 in every arm
+  - silent_read (54): 34 in every arm. delayed (54): 47 / 47 / 44 / 47 / 44 / 36 / 35
+
+## Size ladder on `dev2` (4B, 8B, 14B, 32B; the four runs above)
+| Silent writes | 4B | 8B | 14B | 32B | Change per step | Wrong-format endings as failures |
+|---|---|---|---|---|---|---|
+| S1, success with generic | 0.025 | 0.130 | 0.040 | 0.241 | +0.056 [0.036, 0.077] | +0.053 [0.034, 0.073] |
+| S2, fault_type minus generic | 0.364 | 0.306 | 0.380 | 0.167 | -0.052 [-0.077, -0.024] | **+0.025 [0.001, 0.049]** |
+| fault_type minus silent | 0.383 | 0.429 | 0.414 | 0.401 | +0.004 [-0.013, 0.020] | +0.076 [0.052, 0.104] |
+
+## dev-google_gemma-3-12b-it-20261230T074613832998Z
+- Purpose: practice run of the full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_gemma3_12b.json`), 5 workers. Commit: `f5f98e6`
+- Result: complete, 2,436/2,436, 1,246 s, $0.082, all 1,739 paid calls answered by DeepInfra (16-bit), every episode ended as done. Successes, never / on_contract / readback_contract / silent / generic / fault_type / diff:
+  - clean (54): 45 in every arm. loud (54): 39 in every arm
+  - silent_drop (54): 3 / 3 / 14 / 3 / 14 / 44 / 42. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 1 / 2. silent_partial (24): 0 / 0 / 0 / 0 / 0 / 1 / 5
+  - silent_read (54): 33 / 32 / 32 / 33 / 33 / 33 / 33. delayed (54): 45 / 45 / 41 / 45 / 41 / 35 / 39
