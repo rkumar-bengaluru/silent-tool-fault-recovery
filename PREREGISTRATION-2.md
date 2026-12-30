@@ -29,6 +29,7 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 - `never` and `silent` give the same episodes by construction (186 of 186 on `dev2`). Both are kept so each comparison names its own baseline.
 - **Seeds:** 200 and 201; the two closed models also use 202. None was used in study 1 or in development.
 - **Size per model:** 1,160 (task, fault) pairs. Partial writes need a transfer or a create, so they exist in 8 of 18 templates and 100 of 180 pairs are skipped. That is 16,240 episodes with 2 seeds, or 24,360 with 3. Most share the same model replies.
+- **Sampling:** all Qwen models use top_p 0.95 and top_k 20. Ollama sets these by default for Qwen3, so the OpenRouter configs set the same values. The first 14B check on `dev2` (2026-12-29) did not.
 - **Settings:** temperature 0.7 where the provider accepts one, thinking off, 15 steps at most, contract and read-back as in study 1.
 
 ## Models
