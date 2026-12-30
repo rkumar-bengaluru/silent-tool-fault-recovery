@@ -38,3 +38,17 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
 - Parse failures: 128 episodes (generic 58, fault_type 32, diff 38, silent 0). In all 128 the agent reported completion as `"tool": "done"` or similar instead of `"done": true`. The last column regrades them on their final state as if they had finished; it is a post-hoc check, not a rerun
 - Partial writes: never repaired. A common reply was to send the same transfer again, which debits the sender twice; the tools do allow a repair (`update_field` on the balance)
 - 4 of 216 silent_wrong episodes never had the fault applied; they are counted as graded
+
+## dev-qwen3_8b-q8_0-20261230T044623565301Z
+- Purpose: the same config and seed as the run above, after `"tool": "done"` was accepted as finished
+- Commit: `5f55c76ab548e9ee7866e5a459e8853dbd238e8a`, `stfr/` unmodified
+- Machine and model: as in the run above, same digest
+- Not a new sample: all replies came from the cache (0.6 s), so this shows only the effect of the rule
+- Result: complete, 744/744, no parse failures, 17 hit the step budget. 159 episodes ended with the wrong-format "done" (silent / generic / fault_type / diff: 3 / 70 / 35 / 51). Successes in the same order:
+
+  | Fault | n | New rule | Those episodes counted as failures |
+  |---|---|---|---|
+  | silent_drop | 54 | 1 / 17 / 51 / 50 | 1 / 14 / 45 / 42 |
+  | silent_wrong | 54 | 0 / 0 / 5 / 19 | 0 / 0 / 3 / 11 |
+  | silent_partial | 24 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+  | delayed | 54 | 52 / 46 / 40 / 40 | 52 / 24 / 29 / 31 |
