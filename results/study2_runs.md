@@ -162,3 +162,12 @@ Each finished run is stored as it was written in `results/study2_final_runs/<run
 ## final-google_gemini-3.1-flash-lite-20261231T011357812825Z
 - Config `stfr/configs/frozen2_gemini31_flash_lite.json`, commit `e005daa`. Complete, 24,360/24,360, 2,404 s, $6.646, all 19,919 paid calls answered by Google AI Studio. No restart. 24,358 episodes ended as done and 2 in three invalid replies. 5,730 of 120,816 replies were invalid (4.7%)
 - clean (540): 528 / 528 / 528 / 528 / 528 / 528 / 528. loud (540): 528 / 528 / 528 / 528 / 528 / 528 / 528. silent_drop (540): 8 / 8 / 291 / 8 / 291 / 497 / 504. silent_wrong (540): 0 / 0 / 69 / 0 / 118 / 87 / 244. silent_partial (240): 0 / 0 / 0 / 0 / 4 / 23 / 16. silent_read (540): 378 / 397 / 397 / 378 / 378 / 378 / 378. delayed (540): 528 / 528 / 478 / 528 / 478 / 397 / 371
+
+## final-qwen3_8b-q8_0-20261230T170529245973Z
+- Config `stfr/configs/frozen2_qwen3_8b.json`, commit `aae6701`. Complete, 16,240/16,240, 92,194 s on this Mac (2026-12-30 22:35 to 2027-01-01 00:12 IST), free. No restart
+- Ollama 0.40.1 and model digest `e56358ca25dd14db6853a9f68a92d717aaa6f0a94250a72d1a0f3d86a9f30130`, the same before and after the run
+- The Mac slept from 02:44 to 04:17 on 2026-12-31 because its battery ran out. The run continued by itself when power came back. Other programs were in use on the Mac during the run
+- 15,829 model calls were made. The longest used 3,515 tokens, so none was above 8,000, and none reached the output limit of 1,024
+- 16,158 episodes ended as done, 75 ran out of steps and 7 ended in three invalid replies. 91 of 84,364 replies were invalid (0.1%)
+- The read-back check flagged 8 of 360 clean episodes. All 8 are `refund` tasks. In the two that were read, the model had transferred money from an account to itself, so the flag pointed at a real mistake of the model and not at a fault we injected. With a flag, 6 more clean episodes succeed
+- clean (360): 332 / 332 / 338 / 332 / 338 / 338 / 338. loud (360): 312 / 312 / 316 / 312 / 316 / 317 / 317. silent_drop (360): 6 / 6 / 144 / 6 / 144 / 339 / 335. silent_wrong (360): 0 / 4 / 1 / 0 / 6 / 33 / 149. silent_partial (160): 2 / 2 / 8 / 2 / 8 / 8 / 9. silent_read (360): 236 / 252 / 258 / 236 / 242 / 242 / 242. delayed (360): 332 / 332 / 314 / 332 / 314 / 262 / 262
