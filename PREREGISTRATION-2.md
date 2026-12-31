@@ -1,6 +1,6 @@
 # Study 2 pre-registration: does saying what went wrong help a tool agent recover?
 
-**Status: APPROVED by the owner on 2026-12-30, before any final run.** The frozen configs are `stfr/configs/frozen2_*.json`. When this file was approved, `testC` had not been run or inspected. Gemini is still undecided.
+**Status: APPROVED by the owner on 2026-12-30, before any final run.** The frozen configs are `stfr/configs/frozen2_*.json`. When this file was approved, `testC` had not been run or inspected. Gemini was decided on 2026-12-31, before any final result was looked at (see Models).
 
 Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the message fixed. Study 2 fixes the trigger at read-back and varies the *message*. It also repeats study 1's primary comparisons on 18 templates, and runs more models. The five changes were suggested by a reader of the preprint.
 
@@ -45,10 +45,12 @@ Study 1 (`PREREGISTRATION.md`) varied what *triggers* recovery and kept the mess
 | Llama 3.1 8B | OpenRouter, DeepInfra only | 8-bit | second open family |
 | Gemma 3 12B | OpenRouter, DeepInfra only | 16-bit | third open family |
 | Claude Haiku 5.5 | OpenRouter, Anthropic only | n/a | closed model, 3 seeds |
-| Gemini, version open | our own key | n/a | second closed model, 3 seeds |
+| Gemini 3.1 Flash-Lite | OpenRouter, Google AI Studio only | n/a | second closed model, 3 seeds |
 
 - 32B replaces the suggested 30B, because Qwen3-30B is a mixture-of-experts model and would mix architecture with size.
 - **Gemini is decided last, on budget only.** Its design is fixed here. The exact version string is committed to this file before its run. To keep the choice independent of the results, **no outcome of any final run is computed or looked at until the Gemini decision is committed**. Until then only progress, errors and cost are checked. If it is not run, the paper says so, and the reader's request for a second frontier model is then only met by repeating Haiku with 3 seeds. Adding Gemini may need a config or a client. No other code changes for it, and the commit is reported.
+  - **Decision, 2026-12-31: yes.** `google/gemini-3.1-flash-lite`, standard endpoint `google-ai-studio`, at most $25 for its trial and final run together. It was chosen for price, and because its thinking can be turned off as for the other models. Five final runs were complete and Qwen3 8B was running, and none of their results had been computed or looked at. It runs through OpenRouter, not with a separate key as first planned, and alongside the Qwen3 runs on the Mac, not after them.
+  - It is a small model too, so the paper still does not claim results for the largest closed models.
 - Haiku is the small model of its family, so the paper does not claim results for the largest closed models. It is not a point on the size ladder.
 - No model is dropped because of its results.
 - **Why both Llama and Gemma.** The reader suggested one of them. Llama 3.1 8B came first, and on `dev2` it solved only 20 of 54 tasks with no fault (Qwen3 8B: 52), because it often used wrong record ids or made extra changes. A failure under a fault is then hard to blame on the fault. Gemma 3 12B was added on 2026-12-30 for that reason, before it had been run and before any `testC` run. Llama stays, because dropping it for a low score would be choosing results. Both are reported, whatever Gemma's score. Llama is reported for completeness and is not used to support or refute M1-M4.
