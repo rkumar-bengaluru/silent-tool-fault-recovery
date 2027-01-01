@@ -5,13 +5,14 @@ Faults with Recovery Held Fixed"** (Rupak Kumar, AvantaLabs AI, 2026).
 
 [![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24590562.svg)](https://doi.org/10.5281/zenodo.24590562)
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24586177.svg)](https://doi.org/10.5281/zenodo.24586177)
-[![Logs DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24585902.svg)](https://doi.org/10.5281/zenodo.24585902)
+[![Study 1 logs DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24585902.svg)](https://doi.org/10.5281/zenodo.24585902)
+[![Study 2 logs DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25861679.svg)](https://doi.org/10.5281/zenodo.25861679)
 
 - Paper (PDF): [`paper/paper.pdf`](paper/paper.pdf), built from the source in `paper/`;
   preprint on Zenodo: [10.5281/zenodo.24590562](https://doi.org/10.5281/zenodo.24590562)
 - Code v1.0.0, archived: [10.5281/zenodo.24586177](https://doi.org/10.5281/zenodo.24586177)
   (all versions: [10.5281/zenodo.24586176](https://doi.org/10.5281/zenodo.24586176))
-- Episode logs of the final runs: [10.5281/zenodo.24585902](https://doi.org/10.5281/zenodo.24585902)
+- Episode logs of study 1, final runs: [10.5281/zenodo.24585902](https://doi.org/10.5281/zenodo.24585902)
 - Episode logs of study 2, practice and final runs: [10.5281/zenodo.25861679](https://doi.org/10.5281/zenodo.25861679)
 
 A tool-using agent works on a small in-memory record service. Faults are injected into its tool calls.
