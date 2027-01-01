@@ -45,12 +45,14 @@ stfr/                  the experiment (package; CLI `stfr`)
   run.py               CLI: pilot, dev, final, aggregate, assets
   paper_assets.py      results.json -> LaTeX macros, tables and figure data
   llm.py               Ollama, Claude and OpenRouter clients with a response cache and a spend cap
-  configs/             dev configs and the three frozen configs used for the paper
+  study2.py            analysis of study 2
+  configs/             dev configs and the frozen configs (frozen_* for study 1, frozen2_* for study 2)
   data/                dev, testA and testB task splits; SEALED.json holds their hashes
 tests/                 unit tests (pytest)
 results/results.json   every number in the paper, aggregated from the final runs
 paper/                 LaTeX source and the built paper.pdf; paper/generated/ is written by `stfr assets`
 PREREGISTRATION.md     the analysis plan, fixed before the test split was run
+PREREGISTRATION-2.md   the same for study 2
 ```
 
 ## Install
@@ -116,6 +118,25 @@ uv run --env-file .env stfr pilot --config stfr/configs/dev2_clean_qwen3_14b.jso
 
 The config's `request` must lock one provider endpoint, and `workers` sets how many episodes run at once.
 
+## Study 2
+
+Study 2 holds the trigger fixed (`on_readback`) and varies the recovery message: nothing, a generic notice, the
+type of fault, or the exact difference from the expected state. It covers 18 task templates and eight models,
+including a Qwen3 size ladder, and repeats study 1's P1-P3.
+
+- Plan: [`PREREGISTRATION-2.md`](PREREGISTRATION-2.md)
+- Run record and results: [`results/study2_runs.md`](results/study2_runs.md)
+- Full analysis: [`results/study2_results.json`](results/study2_results.json)
+
+To rebuild the analysis from the episode logs (no models needed):
+
+```
+mkdir -p results/runs
+for f in results/study2_final_runs/final-*.tar.gz; do tar xzf "$f" -C results/runs; done
+uv run python -m stfr.study2 results/runs/final-*-2026123*/ --out rebuilt.json
+cmp rebuilt.json results/study2_results.json
+```
+
 ## Splits
 
 - `dev` (30 tasks): used for every design choice.
@@ -124,6 +145,7 @@ The config's `request` must lock one provider endpoint, and `workers` sets how m
 - `testB` (60 tasks): **never run and not used for any result in the paper.** It is released for
   future work. Like testA it is sealed: it loads only in `final` mode and only if its hash matches
   `stfr/data/SEALED.json`.
+- `dev2` and `testC`: the practice and the sealed test split of study 2.
 
 ## Citing
 

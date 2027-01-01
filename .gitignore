@@ -5,6 +5,7 @@ __pycache__/
 .env
 results/cache/
 results/runs/
+results/zenodo/
 results/cost.json
 results/*.lock
 paper/*.aux
