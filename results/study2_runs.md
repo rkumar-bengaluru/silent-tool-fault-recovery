@@ -171,3 +171,29 @@ Each finished run is stored as it was written in `results/study2_final_runs/<run
 - 16,158 episodes ended as done, 75 ran out of steps and 7 ended in three invalid replies. 91 of 84,364 replies were invalid (0.1%)
 - The read-back check flagged 8 of 360 clean episodes. All 8 are `refund` tasks. In the two that were read, the model had transferred money from an account to itself, so the flag pointed at a real mistake of the model and not at a fault we injected. With a flag, 6 more clean episodes succeed
 - clean (360): 332 / 332 / 338 / 332 / 338 / 338 / 338. loud (360): 312 / 312 / 316 / 312 / 316 / 317 / 317. silent_drop (360): 6 / 6 / 144 / 6 / 144 / 339 / 335. silent_wrong (360): 0 / 4 / 1 / 0 / 6 / 33 / 149. silent_partial (160): 2 / 2 / 8 / 2 / 8 / 8 / 9. silent_read (360): 236 / 252 / 258 / 236 / 242 / 242 / 242. delayed (360): 332 / 332 / 314 / 332 / 314 / 262 / 262
+
+## final-qwen3_4b-q8_0-20261231T184704155970Z
+- Config `stfr/configs/frozen2_qwen3_4b.json`, commit `d7b2c96` (`stfr/` unchanged since the config was frozen). Complete, 16,240/16,240, 47,219 s on this Mac (2027-01-01 00:17 to 13:24 IST), free. No restart
+- Ollama 0.40.1 and model digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`, the same before and after the run
+- The Mac slept from 03:53 to 05:51 on 2027-01-01 because its battery ran out. The run continued by itself when power came back
+- 13,418 model calls were made. The longest used 3,560 tokens, so none was above 8,000, and none reached the output limit of 1,024
+- 15,939 episodes ended as done, 300 ran out of steps and 1 ended in three invalid replies. 25 of 79,795 replies were invalid
+- clean (360): 337 / 337 / 337 / 337 / 337 / 337 / 337. loud (360): 318 / 318 / 318 / 318 / 318 / 318 / 318. silent_drop (360): 6 / 6 / 23 / 6 / 23 / 307 / 305. silent_wrong (360): 2 / 3 / 2 / 2 / 2 / 25 / 138. silent_partial (160): 0 / 0 / 0 / 0 / 0 / 0 / 2. silent_read (360): 243 / 240 / 240 / 243 / 243 / 243 / 243. delayed (360): 337 / 337 / 316 / 337 / 316 / 254 / 266
+
+# Results of the nine primaries
+The full analysis of all eight runs is `results/study2_results.json`, made with `python -m stfr.study2 <the eight run dirs> --out results/study2_results.json`. Differences are in points, main score first, strict score in brackets. The rules are those of `PREREGISTRATION-2.md`. Qwen3 8B decides M1-M4 and P1-P3.
+
+| | Main | Holm p | Strict | Supported |
+|---|---|---|---|---|
+| M1 | +25.6 | 0.0004 | +24.4 | yes |
+| M2 | +38.5 | 0.0004 | +31.0 | yes |
+| M3 | +12.8 | 0.0004 | +6.6 | yes, from wrong-field writes only |
+| M4 | -19.4 | 0.0075 | -38.6 | yes |
+| P1 | +17.3 | 0.0003 | +12.9 | yes, repeats study 1 |
+| P2 | +4.4 | 0.063 | +3.3 | no |
+| P3 | +6.9 | 0.0003 | -0.4 | no, depends on the finishing rule |
+| S1, per step | +4.5 | 0.0004 | +4.7 | yes |
+| S2, per step | -3.6 | 0.0098 | +4.3 | no, depends on the finishing rule |
+
+- **S1.** Success with `generic` on writes is 3.1 / 18.7 / 4.4 / 23.0 for 4B / 8B / 14B / 32B. Both steps within one environment rise: 4B to 8B +15.6 [10.2, 21.2], 14B to 32B +18.6 [13.8, 23.6]. The line is not monotonic: 14B is below 8B, and that step crosses environments
+- **S2.** The gain of `fault_type` over `generic` is 35.4 / 25.6 / 40.7 / 18.3. Both steps fall under the main score: -9.7 [-17.0, -1.7] and -22.4 [-27.5, -17.2]. Under the strict score 4B to 8B rises instead (+14.2 [8.0, 20.8]) and the slope changes sign, so by our rule the abstract makes no claim from S2. 14B to 32B falls under both scores
