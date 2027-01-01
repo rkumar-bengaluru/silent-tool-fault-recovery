@@ -16,6 +16,9 @@ identifiers:
     value: 10.5281/zenodo.24585902
     description: "Episode logs of the final runs (CC BY 4.0)"
   - type: doi
+    value: 10.5281/zenodo.25861679
+    description: "Episode logs of study 2 (CC BY 4.0)"
+  - type: doi
     value: 10.5281/zenodo.24590562
     description: "Paper preprint (Zenodo)"
 authors:

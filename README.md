@@ -12,6 +12,7 @@ Faults with Recovery Held Fixed"** (Rupak Kumar, AvantaLabs AI, 2026).
 - Code v1.0.0, archived: [10.5281/zenodo.24586177](https://doi.org/10.5281/zenodo.24586177)
   (all versions: [10.5281/zenodo.24586176](https://doi.org/10.5281/zenodo.24586176))
 - Episode logs of the final runs: [10.5281/zenodo.24585902](https://doi.org/10.5281/zenodo.24585902)
+- Episode logs of study 2, practice and final runs: [10.5281/zenodo.25861679](https://doi.org/10.5281/zenodo.25861679)
 
 A tool-using agent works on a small in-memory record service. Faults are injected into its tool calls.
 The worst are *silent* faults: a write is dropped, lands on the wrong field, or is applied only in part,
@@ -127,6 +128,7 @@ including a Qwen3 size ladder, and repeats study 1's P1-P3.
 - Plan: [`PREREGISTRATION-2.md`](PREREGISTRATION-2.md)
 - Run record and results: [`results/study2_runs.md`](results/study2_runs.md)
 - Full analysis: [`results/study2_results.json`](results/study2_results.json)
+- All episode logs, also on Zenodo: [10.5281/zenodo.25861679](https://doi.org/10.5281/zenodo.25861679)
 
 To rebuild the analysis from the episode logs (no models needed):
 
