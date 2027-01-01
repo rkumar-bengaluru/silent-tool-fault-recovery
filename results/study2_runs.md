@@ -125,3 +125,75 @@ One entry per run. The run directories are in `results/runs/` (not in git); `res
   - clean (54): 45 in every arm. loud (54): 39 in every arm
   - silent_drop (54): 3 / 3 / 14 / 3 / 14 / 44 / 42. silent_wrong (54): 0 / 0 / 0 / 0 / 0 / 1 / 2. silent_partial (24): 0 / 0 / 0 / 0 / 0 / 1 / 5
   - silent_read (54): 33 / 32 / 32 / 33 / 33 / 33 / 33. delayed (54): 45 / 45 / 41 / 45 / 41 / 35 / 39
+
+# Final runs on `testC`
+Each finished run is stored as it was written in `results/study2_final_runs/<run id>.tar.gz`. Numbers are successes, never / on_contract / readback_contract / silent / generic / fault_type / diff.
+
+- The pre-registration was approved and the first seven configs were committed (`aae6701`) on 2026-12-30 at 14:48 IST, just before the first run. The rules were already public in `main` (`7fdfd07`). The commit with the configs was pushed at about 15:24, about 35 minutes after the first run had started.
+- The owner's OpenRouter balance was read before the first paid run and after every paid run.
+- No outcome of a final run was computed or looked at before the Gemini decision was committed and pushed (`a4140e6`, 2026-12-31, 06:38 IST). The five runs below were analysed after that. The Qwen3 8B run was still going and was not looked at.
+
+## final-meta-llama_llama-3.1-8b-instruct-20261230T091819921497Z
+- Config `stfr/configs/frozen2_llama31_8b.json`, commit `aae6701`. Complete, 16,240/16,240, 3,145 s, $0.617, all 29,361 paid calls answered by DeepInfra (8-bit). No restart
+- clean (360): 117 / 117 / 117 / 117 / 117 / 117 / 117. loud (360): 60 / 60 / 60 / 60 / 60 / 60 / 60. silent_drop (360): 25 / 25 / 55 / 25 / 55 / 77 / 83. silent_wrong (360): 1 / 0 / 10 / 1 / 3 / 17 / 45. silent_partial (160): 3 / 3 / 6 / 3 / 6 / 6 / 19. silent_read (360): 111 / 104 / 103 / 111 / 110 / 110 / 110. delayed (360): 118 / 118 / 91 / 118 / 92 / 94 / 86
+
+## final-google_gemma-3-12b-it-20261230T101159441171Z
+- Config `stfr/configs/frozen2_gemma3_12b.json`, commit `aae6701`. Complete, 16,240/16,240, 5,986 s, $0.554, all 11,682 paid calls answered by DeepInfra (16-bit). No restart
+- clean (360): 297 / 297 / 297 / 297 / 297 / 297 / 297. loud (360): 248 / 248 / 248 / 248 / 248 / 248 / 248. silent_drop (360): 10 / 10 / 107 / 10 / 107 / 285 / 286. silent_wrong (360): 0 / 0 / 0 / 0 / 0 / 6 / 39. silent_partial (160): 0 / 0 / 0 / 0 / 0 / 0 / 24. silent_read (360): 220 / 221 / 221 / 220 / 220 / 220 / 220. delayed (360): 297 / 297 / 281 / 297 / 281 / 224 / 235
+
+## final-qwen_qwen3-14b-20261230T115246214544Z
+- Config `stfr/configs/frozen2_qwen3_14b.json`, commit `aae6701`. Complete, 16,240/16,240, 6,052 s, $1.216, all 12,978 paid calls answered by DeepInfra (8-bit). No restart
+- clean (360): 329 / 329 / 329 / 329 / 329 / 329 / 329. loud (360): 329 / 329 / 329 / 329 / 329 / 329 / 329. silent_drop (360): 5 / 5 / 29 / 5 / 29 / 331 / 329. silent_wrong (360): 0 / 1 / 11 / 0 / 6 / 58 / 239. silent_partial (160): 0 / 0 / 0 / 0 / 0 / 0 / 0. silent_read (360): 229 / 232 / 232 / 229 / 229 / 229 / 229. delayed (360): 329 / 329 / 321 / 329 / 321 / 254 / 256
+
+## final-qwen_qwen3-32b-20261230T133438668706Z
+- Config `stfr/configs/frozen2_qwen3_32b.json`, commit `aae6701`. Complete, 16,240/16,240, 5,447 s, $0.990, all 13,816 paid calls answered by DeepInfra (8-bit). No restart
+- Some replies contain file paths such as `/Users/nikolas/...`. The model made them up. They are not from our machine
+- clean (360): 311 / 311 / 311 / 311 / 311 / 311 / 311. loud (360): 307 / 307 / 307 / 307 / 307 / 307 / 307. silent_drop (360): 5 / 5 / 163 / 5 / 163 / 305 / 311. silent_wrong (360): 0 / 3 / 28 / 0 / 35 / 44 / 142. silent_partial (160): 0 / 0 / 0 / 0 / 1 / 1 / 0. silent_read (360): 222 / 229 / 229 / 222 / 222 / 222 / 222. delayed (360): 311 / 311 / 287 / 311 / 287 / 241 / 243
+
+## final-anthropic_claude-haiku-5.5-20261230T150626002323Z
+- Config `stfr/configs/frozen2_haiku55.json`, commit `aae6701`. Complete, 24,360/24,360, 5,216 s, $6.444, all 31,263 paid calls answered by Anthropic. No restart
+- clean (540): 540 / 540 / 540 / 540 / 540 / 540 / 540. loud (540): 540 / 540 / 540 / 540 / 540 / 540 / 540. silent_drop (540): 19 / 19 / 517 / 19 / 517 / 533 / 525. silent_wrong (540): 11 / 0 / 259 / 11 / 473 / 536 / 517. silent_partial (240): 0 / 0 / 19 / 0 / 57 / 154 / 115. silent_read (540): 334 / 423 / 423 / 334 / 334 / 334 / 334. delayed (540): 540 / 540 / 436 / 540 / 436 / 432 / 438
+
+## Gemini 3.1 Flash-Lite, practice runs
+- `pilot-google_gemini-3.1-flash-lite-20261231T010833138210Z`: 3 tasks, commit `a4140e6`, 133/133, $0.036, all 114 paid calls answered by Google AI Studio
+- `dev-google_gemini-3.1-flash-lite-20261231T010917375216Z`: full design on `dev2`, seed 0 (config `stfr/configs/dev2_full_gemini31_flash_lite.json`), commit `a4140e6`. Complete, 2,436/2,436, 230 s, $0.653, all 1,938 paid calls answered by Google AI Studio, every episode ended as done. 404 of 11,993 replies were invalid
+- clean (54): 52 / 52 / 52 / 52 / 52 / 52 / 52. loud (54): 52 / 52 / 52 / 52 / 52 / 52 / 52. silent_drop (54): 1 / 1 / 37 / 1 / 37 / 51 / 50. silent_wrong (54): 0 / 0 / 11 / 0 / 18 / 5 / 27. silent_partial (24): 0 / 0 / 0 / 0 / 0 / 3 / 1. silent_read (54): 39 / 43 / 43 / 39 / 39 / 39 / 39. delayed (54): 52 / 52 / 45 / 52 / 45 / 40 / 35
+
+## final-google_gemini-3.1-flash-lite-20261231T011357812825Z
+- Config `stfr/configs/frozen2_gemini31_flash_lite.json`, commit `e005daa`. Complete, 24,360/24,360, 2,404 s, $6.646, all 19,919 paid calls answered by Google AI Studio. No restart. 24,358 episodes ended as done and 2 in three invalid replies. 5,730 of 120,816 replies were invalid (4.7%)
+- clean (540): 528 / 528 / 528 / 528 / 528 / 528 / 528. loud (540): 528 / 528 / 528 / 528 / 528 / 528 / 528. silent_drop (540): 8 / 8 / 291 / 8 / 291 / 497 / 504. silent_wrong (540): 0 / 0 / 69 / 0 / 118 / 87 / 244. silent_partial (240): 0 / 0 / 0 / 0 / 4 / 23 / 16. silent_read (540): 378 / 397 / 397 / 378 / 378 / 378 / 378. delayed (540): 528 / 528 / 478 / 528 / 478 / 397 / 371
+
+## final-qwen3_8b-q8_0-20261230T170529245973Z
+- Config `stfr/configs/frozen2_qwen3_8b.json`, commit `aae6701`. Complete, 16,240/16,240, 92,194 s on this Mac (2026-12-30 22:35 to 2027-01-01 00:12 IST), free. No restart
+- Ollama 0.40.1 and model digest `e56358ca25dd14db6853a9f68a92d717aaa6f0a94250a72d1a0f3d86a9f30130`, the same before and after the run
+- The Mac slept from 02:44 to 04:17 on 2026-12-31 because its battery ran out. The run continued by itself when power came back. Other programs were in use on the Mac during the run
+- 15,829 model calls were made. The longest used 3,515 tokens, so none was above 8,000, and none reached the output limit of 1,024
+- 16,158 episodes ended as done, 75 ran out of steps and 7 ended in three invalid replies. 91 of 84,364 replies were invalid (0.1%)
+- The read-back check flagged 8 of 360 clean episodes. All 8 are `refund` tasks. In the two that were read, the model had transferred money from an account to itself, so the flag pointed at a real mistake of the model and not at a fault we injected. With a flag, 6 more clean episodes succeed
+- clean (360): 332 / 332 / 338 / 332 / 338 / 338 / 338. loud (360): 312 / 312 / 316 / 312 / 316 / 317 / 317. silent_drop (360): 6 / 6 / 144 / 6 / 144 / 339 / 335. silent_wrong (360): 0 / 4 / 1 / 0 / 6 / 33 / 149. silent_partial (160): 2 / 2 / 8 / 2 / 8 / 8 / 9. silent_read (360): 236 / 252 / 258 / 236 / 242 / 242 / 242. delayed (360): 332 / 332 / 314 / 332 / 314 / 262 / 262
+
+## final-qwen3_4b-q8_0-20261231T184704155970Z
+- Config `stfr/configs/frozen2_qwen3_4b.json`, commit `d7b2c96` (`stfr/` unchanged since the config was frozen). Complete, 16,240/16,240, 47,219 s on this Mac (2027-01-01 00:17 to 13:24 IST), free. No restart
+- Ollama 0.40.1 and model digest `6461746fd6b5a2327ba63d5cd1359af119852d82aa8c981efe948d1868a4dc20`, the same before and after the run
+- The Mac slept from 03:53 to 05:51 on 2027-01-01 because its battery ran out. The run continued by itself when power came back
+- 13,418 model calls were made. The longest used 3,560 tokens, so none was above 8,000, and none reached the output limit of 1,024
+- 15,939 episodes ended as done, 300 ran out of steps and 1 ended in three invalid replies. 25 of 79,795 replies were invalid
+- clean (360): 337 / 337 / 337 / 337 / 337 / 337 / 337. loud (360): 318 / 318 / 318 / 318 / 318 / 318 / 318. silent_drop (360): 6 / 6 / 23 / 6 / 23 / 307 / 305. silent_wrong (360): 2 / 3 / 2 / 2 / 2 / 25 / 138. silent_partial (160): 0 / 0 / 0 / 0 / 0 / 0 / 2. silent_read (360): 243 / 240 / 240 / 243 / 243 / 243 / 243. delayed (360): 337 / 337 / 316 / 337 / 316 / 254 / 266
+
+# Results of the nine primaries
+The full analysis of all eight runs is `results/study2_results.json`, made with `python -m stfr.study2 <the eight run dirs> --out results/study2_results.json`. Differences are in points, main score first, strict score in brackets. The rules are those of `PREREGISTRATION-2.md`. Qwen3 8B decides M1-M4 and P1-P3.
+
+| | Main | Holm p | Strict | Supported |
+|---|---|---|---|---|
+| M1 | +25.6 | 0.0004 | +24.4 | yes |
+| M2 | +38.5 | 0.0004 | +31.0 | yes |
+| M3 | +12.8 | 0.0004 | +6.6 | yes, from wrong-field writes only |
+| M4 | -19.4 | 0.0075 | -38.6 | yes |
+| P1 | +17.3 | 0.0003 | +12.9 | yes, repeats study 1 |
+| P2 | +4.4 | 0.063 | +3.3 | no |
+| P3 | +6.9 | 0.0003 | -0.4 | no, depends on the finishing rule |
+| S1, per step | +4.5 | 0.0004 | +4.7 | yes |
+| S2, per step | -3.6 | 0.0098 | +4.3 | no, depends on the finishing rule |
+
+- **S1.** Success with `generic` on writes is 3.1 / 18.7 / 4.4 / 23.0 for 4B / 8B / 14B / 32B. Both steps within one environment rise: 4B to 8B +15.6 [10.2, 21.2], 14B to 32B +18.6 [13.8, 23.6]. The line is not monotonic: 14B is below 8B, and that step crosses environments
+- **S2.** The gain of `fault_type` over `generic` is 35.4 / 25.6 / 40.7 / 18.3. Both steps fall under the main score: -9.7 [-17.0, -1.7] and -22.4 [-27.5, -17.2]. Under the strict score 4B to 8B rises instead (+14.2 [8.0, 20.8]) and the slope changes sign, so by our rule the abstract makes no claim from S2. 14B to 32B falls under both scores
