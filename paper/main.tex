@@ -8,25 +8,26 @@
 \pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 \input{generated/numbers}
+\input{generated/numbers_study2}
 \author{Rupak Kumar\\ AvantaLabs AI.\\ \texttt{rupak.k@avantalabs.ai}}
-\title{When Should a Tool Agent Recover? Comparing Triggers for Silent Tool Faults with Recovery Held Fixed}
+\title{When Should a Tool Agent Recover, and What Should It Be Told? Triggers and Messages for Silent Tool Faults}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Tool-using agents often receive a success result from a call that did something else. Recovery
-methods bundle \emph{when} to suspect a step with \emph{what} to do about it. We hold the agent and
-its recovery message fixed and vary only the trigger, comparing seven triggers on matched
-fault-injected tasks in a mock record service, under a pre-registered analysis. On \RQwenEightModel{},
-an independent read-back of the world state beats a return-value contract on silent write faults by
-\RPOneDiff{} in success (Holm $p$ \RPOneHolmP{}), almost entirely through dropped writes, which the
-contract cannot see, and combining both beats never recovering by \RPThreeDiff{} (Holm $p$
-\RPThreeHolmP{}). The contract does not significantly raise success on wrong reads (Holm $p$
-\RPTwoHolmP{}), an inconclusive result. Exploratory runs on \RQwenFourModel{} and \RHaikuModel{}
-suggest that detection and repair are separate problems: read-back flags silent write faults on every
-model, but only the strongest model repairs most of them, and on the smallest the combined check
-lowers success. On \RHaikuModel{}, adding the contract to read-back lowers success on wrong and partial
-writes; we offer a hypothesis for why. Code and data:
+Tool-using agents often receive a success result from a call that did something else. A check can catch this, but
+then it must decide what to tell the agent. In a pre-registered study on fault-injected tasks in a mock record
+service, we hold the trigger fixed, an independent read-back of the world state, and vary only the message: nothing, a
+generic notice, the type of fault, or the difference between the expected and the actual state. On Qwen3 8B, naming the
+type raises success on silent write faults by \RTwoQwenEightMOneDiff{} over the generic notice, and giving the
+difference raises it by \RTwoQwenEightMTwoDiff{} (both Holm $p$ \RTwoQwenEightMOneHolmP{}). The type is enough for dropped writes, while wrong-field
+writes need the difference, and partial writes stay almost unrepaired. The same detail does harm when the alarm is false: on
+writes that are correct but not yet visible, the difference message changes success by \RTwoQwenEightMFourDiff{} against silence (Holm
+$p$ \RTwoQwenEightMFourHolmP{}). A post hoc split places nearly all of this harm on transfers and creates, which are not safe to
+repeat. The gain and the harm have the same direction on all eight models we ran, from five families (exploratory). With the generic notice,
+repair rises with size within each environment of a Qwen3 ladder. An earlier study, which varied the trigger and
+held the message fixed, is summarised and repeated on three times as many task templates: read-back again beats a return-value contract on silent
+write faults. We correct two of its exploratory claims. Code and data:
 \url{https://github.com/rkumar-bengaluru/silent-tool-fault-recovery}.
 \end{abstract}
 \input{sections/intro}
@@ -34,37 +35,54 @@ writes; we offer a hypothesis for why. Code and data:
 \input{sections/method}
 \input{sections/setup}
 \input{sections/results}
+\input{sections/study1}
 \input{sections/discussion}
 \input{sections/limitations}
-\paragraph{Code and data.} The agent, service, fault injector, triggers, grader, frozen configurations,
-the development split and both test splits are released at
+\paragraph{Code and data.} The agent, service, fault injector, triggers, messages, grader, both pre-registrations, frozen
+configurations and all task splits are released at
 \url{https://github.com/rkumar-bengaluru/silent-tool-fault-recovery} and archived at
-\url{https://doi.org/10.5281/zenodo.24586177}, with a script that regenerates all tables and figures
-from the logs. The episode logs behind every number in this paper are archived at
-\url{https://doi.org/10.5281/zenodo.24585902}.
+\url{https://doi.org/10.5281/zenodo.24586176}, with scripts that regenerate all tables and figures. The
+episode logs are archived at \url{https://doi.org/10.5281/zenodo.24585902} (Study 1) and
+\url{https://doi.org/10.5281/zenodo.25861679} (Study 2, practice runs included).
 \input{sections/ai}\label{endofmain}
 \bibliographystyle{plainnat}
 \bibliography{refs}
 \appendix
-\section{Full results}\label{app:tables}
+\section{Study 2: full results}\label{app:tables}
+Table~\ref{tab:s2full} gives the number of successes for every model, fault and arm under the main score. The first three arms use the
+generic message; the last four use the read-back trigger. Table~\ref{tab:s2alarms} splits the delayed writes by the
+tool that was flagged.
+
+\begin{table}[h]\centering\scriptsize
+\input{generated/tab_s2_full}
+\caption{Study 2: successes by fault and arm, all models.}\label{tab:s2full}
+\end{table}
+\begin{table}[h]\centering\small
+\resizebox{\textwidth}{!}{\input{generated/tab_s2_alarms}}
+\caption{False alarms on delayed writes (post hoc): successes by the kind of the flagged write. Episodes in which the
+flagged call was a delete or nothing was flagged are left out.}\label{tab:s2alarms}
+\end{table}
+
+\section{Study 1: full results}\label{app:studyone}
 Tables~\ref{tab:full-qwen8},~\ref{tab:full-qwen4} and~\ref{tab:full-haiku} give the success rate for
 every fault and arm; bold marks the best arm per fault (ties are all bold). Each cell holds
 \RQwenEightDropReadbackN{} episodes for the Qwen models (\RQwenEightPartialReadbackN{} on partial) and
 \RHaikuDropReadbackN{} for Haiku (\RHaikuPartialReadbackN{} on partial). Table~\ref{tab:exploratory}
-gives uncorrected versions of P1--P3 on every model. Only Table~\ref{tab:primary} is confirmatory; the
+gives uncorrected versions of P1--P3 on every model. Of these, only Table~\ref{tab:primary} is confirmatory; the
 Qwen3-8B rows of Table~\ref{tab:exploratory} repeat its tests without correction.
 
+\input{sections/fig_study1}
 \begin{table}[h]\centering\small
 \resizebox{\textwidth}{!}{\input{generated/tab_success_QwenEight}}
-\caption{Success rate by fault and arm, \RQwenEightModel{}.}\label{tab:full-qwen8}
+\caption{Study 1: success rate by fault and arm, \RQwenEightModel{}.}\label{tab:full-qwen8}
 \end{table}
 \begin{table}[h]\centering\small
 \resizebox{\textwidth}{!}{\input{generated/tab_success_QwenFour}}
-\caption{Success rate by fault and arm, \RQwenFourModel{}.}\label{tab:full-qwen4}
+\caption{Study 1: success rate by fault and arm, \RQwenFourModel{}.}\label{tab:full-qwen4}
 \end{table}
 \begin{table}[h]\centering\small
 \resizebox{\textwidth}{!}{\input{generated/tab_success_Haiku}}
-\caption{Success rate by fault and arm, \RHaikuModel{}.}\label{tab:full-haiku}
+\caption{Study 1: success rate by fault and arm, \RHaikuModel{}.}\label{tab:full-haiku}
 \end{table}
 \begin{table}[h]\centering\small
 \input{generated/tab_exploratory}

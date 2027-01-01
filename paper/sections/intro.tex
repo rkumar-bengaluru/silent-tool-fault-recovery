@@ -8,31 +8,28 @@ ones~\cite{zhu2026tools}, what an agent's history says about a step can hurt whe
 match it~\cite{pakhomov2026cleaning}, and recent systems add monitors, contracts or verification layers
 to catch such failures~\cite{panthi2026outcome,babu2026selfhealing,dip2026invariantaware,kaynar2026tools}.
 
-These systems bundle two decisions: \emph{when} to suspect a step and \emph{what} to do about it.
-When they are compared, a better trigger and a better recovery procedure cannot be told apart. We
-separate them. We hold the agent, its prompt and its recovery message fixed, and vary only the trigger
-that decides when the agent is told that a step may be wrong. We compare seven triggers, from
-``never'' to an independent read-back of the world state after every write, on matched tasks where
-every arm draws the same fault and the same fault slot.
+These systems bundle two decisions: \emph{when} to suspect a step and \emph{what} to tell the agent about it. When
+they are compared, a better trigger and a better message cannot be told apart. We separate them in two
+pre-registered studies on matched, fault-injected tasks. Study 1 varies the trigger and holds the message fixed.
+Study 2 takes the best trigger for silent writes, an independent read-back of the world state, and varies the
+message: nothing, a generic notice, the type of fault, or the difference between the expected and the actual
+state.
 
-This is a narrow controlled comparison on a mock record service, not a new method. Runtime monitors of
-action postconditions already trigger replanning in classical planning~\cite{cardoso2026rvreplan},
-and verification of non-atomic tool calls~\cite{mansoor2026verified}, handling of writes that may
-already have taken effect~\cite{li2026where}, outcome contracts~\cite{panthi2026outcome} and state
-checkers for wrong reads~\cite{zhang2026rite} exist for LLM agents. Outcome Monitors already vary when
-a fixed generic warning attaches, find that the recovery-tool list carries the gain, and detect no
-difference from timing~\cite{panthi2026outcome}. Our study differs in its faults, silent writes graded on the final
-world state; in including an independent world-state read-back alone and combined with a return-value
-check; in the full trigger set under recover, with abstain for the two checking triggers; and in a
-pre-registered analysis on a small local model, with a larger hosted model as an exploratory contrast. Our contributions are:
+The second question has two sides, because a check that reads the state back can also be wrong. A write that is
+correct but not yet visible looks exactly like a dropped one. A more specific message may help the agent repair a
+real fault, and may also be more convincing when there is nothing to repair. We measure both with the same
+messages, the same trigger and the same tasks. Our contributions are:
 \begin{itemize}
-  \item A matched, pre-registered comparison of seven triggers and two responses across seven fault
-        types, graded on the final world state (Sections~\ref{sec:method} and~\ref{sec:setup}).
-  \item On Qwen3-8B, read-back beats a return-value contract on silent write faults by \RPOneDiff{} in
-        success (Holm $p$ \RPOneHolmP{}), and combining both beats never recovering by
-        \RPThreeDiff{} (Holm $p$ \RPThreeHolmP{}) (Section~\ref{sec:results}).
-  \item An inconclusive pre-registered test: the contract does not significantly raise success on
-        wrong reads (Holm $p$ \RPTwoHolmP{}).
-  \item Exploratory evidence that detection and repair are separate problems: read-back flags silent
-        write faults on all three models, but only the strongest repairs most of them.
+  \item \textbf{Specific messages repair more.} On Qwen3 8B, naming the fault type raises success on silent write
+        faults by \RTwoQwenEightMOneDiff{} over a generic notice, and giving the difference by \RTwoQwenEightMTwoDiff{}. The type is
+        enough for dropped writes; wrong-field writes need the difference (Section~\ref{sec:results}).
+  \item \textbf{They also do harm.} When the alarm is false, the difference message changes success by
+        \RTwoQwenEightMFourDiff{} against silence. A post hoc split places nearly all of that harm on writes
+        that are not safe to repeat.
+  \item \textbf{Both effects have the same direction on all eight models} we ran, from five model families (exploratory).
+  \item \textbf{A repeat of Study 1} on three times as many task templates: read-back again beats a return-value contract on
+        silent writes, while the gain of combining both checks turns out to depend on a scoring rule. We also correct two
+        exploratory claims of the first version of this preprint (Section~\ref{sec:studyone}).
 \end{itemize}
+This is a controlled comparison on a mock record service, not a new method, and neither varying a warning nor measuring
+false alarms is new in itself (Section~\ref{sec:related}).

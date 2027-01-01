@@ -1,0 +1,37 @@
+\begin{figure}[h]
+\centering
+\pgfplotsset{xmin=0, xmax=1, enlarge y limits=0.06, legend columns=4}
+\pgfplotsset{onlymodel/.style={y filter/.code={\edef\tempa{\thisrow{model}}%
+  \ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}},
+  every axis/.append style={xbar, bar width=3pt, width=0.37\textwidth, height=6.4cm,
+  symbolic y coords={Never,Always,OnError,OnUnc,Contract,Readback,Both}, ytick=data,
+  xlabel={success rate}, xlabel style={font=\scriptsize},
+  y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize}, title style={font=\small}},
+  every axis plot/.append style={draw=black, line width=0.2pt}}
+\newcommand{\faultbars}{%
+  \addplot[fill=darkgray] table[y=arm, x=drop, onlymodel]{generated/fig_success.dat};
+  \addplot[fill=gray] table[y=arm, x=wrong, onlymodel]{generated/fig_success.dat};
+  \addplot[fill=lightgray] table[y=arm, x=partial, onlymodel]{generated/fig_success.dat};
+  \addplot[fill=white] table[y=arm, x=read, onlymodel]{generated/fig_success.dat};}
+\def\tempb{QwenFour}%
+\begin{tikzpicture}\begin{axis}[title={Qwen3-4B}, legend to name=faultlegend,
+  legend style={font=\small}]
+\faultbars
+\legend{silent drop, silent wrong, silent partial, silent read}
+\end{axis}\end{tikzpicture}%
+\def\tempb{QwenEight}%
+\begin{tikzpicture}\begin{axis}[title={Qwen3-8B}, yticklabels={}]
+\faultbars
+\end{axis}\end{tikzpicture}%
+\def\tempb{Haiku}%
+\begin{tikzpicture}\begin{axis}[title={Haiku}, yticklabels={}]
+\faultbars
+\end{axis}\end{tikzpicture}
+
+\pgfplotslegendfromname{faultlegend}
+\caption{Study 1: success rate on the four silent faults for each trigger with recover. Each bar is one
+(model, fault, arm) cell of \RQwenEightDropReadbackN{} episodes for the Qwen models
+(\RQwenEightPartialReadbackN{} on partial) and \RHaikuDropReadbackN{} for Haiku
+(\RHaikuPartialReadbackN{} on partial). Under the published finishing rule, which
+lowers the Qwen3-4B bars (Section~\ref{sec:studyone}).}\label{fig:success}
+\end{figure}

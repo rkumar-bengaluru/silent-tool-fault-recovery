@@ -1,0 +1,46 @@
+\section{Study 1: when to trigger recovery}\label{sec:studyone}
+Study 1 is the comparison published in the first version of this preprint. It varies the trigger and keeps
+the generic notice. We summarise it here, with two corrections; full tables are in
+Appendix~\ref{app:studyone}.
+
+\paragraph{Design.} Six task templates, \RTasksPerSplit{} test tasks, seven triggers with recover and two with
+abstain. The confirmatory model is \RQwenEightModel{}; \RQwenFourModel{} and \RHaikuModel{} are
+exploratory. The local models use two seeds and Haiku one. Partial writes exist in only two of the six
+templates. The tests are P1--P3 (Section~\ref{sec:setup}), with the task as the unit of analysis.
+
+\begin{table}[t]
+\centering\small
+\input{generated/tab_primary}
+\caption{Study 1: pre-registered primary tests on Qwen3-8B with recover. P1: \texttt{on\_readback} minus
+\texttt{on\_contract} on the three silent write faults (\RPOneNPairs{} pairs); P2:
+\texttt{on\_contract} minus \texttt{never} on wrong reads (\RPTwoNPairs{} pairs); P3:
+\texttt{readback\_contract} minus \texttt{never} over all seven faults (\RPThreeNPairs{} pairs). Diff.\
+is the mean of per-task differences in success; the confidence interval resamples tasks; $p$ is the
+sign-flip permutation test and Holm $p$ corrects it across P1--P3. Rescue/harm count (task, fault,
+seed) pairs where only the first or only the second arm succeeded.}\label{tab:primary}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:primary} gives the confirmatory tests. Read-back beats the contract on
+silent write faults (P1: \RPOneDiff{}, Holm $p$ \RPOneHolmP{}), almost entirely through dropped writes
+(\RPOneDropDiff{}, against \RPOneWrongDiff{} on wrong-field writes). The contract does not significantly raise success on
+wrong reads (P2: \RPTwoDiff{}, Holm $p$ \RPTwoHolmP{}). Both checks together beat never recovering over all
+faults (P3: \RPThreeDiff{}, Holm $p$ \RPThreeHolmP{}). In the exploratory runs, detection and repair came
+apart: read-back flagged dropped writes on all three models, but success on them was
+\RHaikuDropReadbackSuccess{} for Haiku, \RQwenEightDropReadbackSuccess{} for Qwen3-8B and
+\RQwenFourDropReadbackSuccess{} for Qwen3-4B. The agent was told \emph{that} a step went wrong, not
+\emph{what} went wrong, which is the question of Study 2.
+
+\paragraph{Corrections.} Some replies close the task with \texttt{\{"tool": "done"\}} instead of
+\texttt{\{"done": true\}}. Study 1 counted this as an invalid action, and three in a row ended the episode as
+a failure. That penalised a formatting slip: it occurs in \RFixFourSlip{} (\RFixFourSlipShare{}) of the
+Qwen3-4B episodes, \RFixEightSlip{} of the Qwen3-8B episodes and none of Haiku's. We replayed the logged
+replies and accepted the slip as finishing. The three confirmatory results keep their sign and their
+verdict (P1 becomes \RFixEightPOne{}, P3 \RFixEightPThree{}). Two exploratory claims of the first version do not hold:
+\begin{itemize}
+  \item \emph{``On the smallest model the combined check lowers success.''} On Qwen3-4B the P3 difference goes
+        from \RExpQwenFourPThreeDiff{} to \RFixFourPThree{} (Holm $p$ \RFixFourPThreeHolm{}).
+  \item \emph{``Flagging every step hurts the small models on clean tasks.''} On Qwen3-8B, \texttt{always}
+        scores \RFixEightAlways{} against \RFixEightNever{} for \texttt{never}, not \RFixEightAlwaysOld{}. On Qwen3-4B it
+        scores \RFixFourAlways{} against \RFixFourNever{}, not \RFixFourAlwaysOld{}.
+\end{itemize}
+The tables and the figure of Study 1 keep the published rule, so that they match the archived logs.

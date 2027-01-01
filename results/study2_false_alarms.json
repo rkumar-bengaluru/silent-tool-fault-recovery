@@ -1,0 +1,256 @@
+{
+ "anthropic/claude-haiku-5.5": {
+  "create_record": {
+   "diff": 2,
+   "fault_type": 0,
+   "generic": 2,
+   "n": 49,
+   "silent": 49
+  },
+  "transfer": {
+   "diff": 14,
+   "fault_type": 10,
+   "generic": 12,
+   "n": 69,
+   "silent": 69
+  },
+  "update_field": {
+   "diff": 422,
+   "fault_type": 422,
+   "generic": 422,
+   "n": 422,
+   "silent": 422
+  }
+ },
+ "google/gemini-3.1-flash-lite": {
+  "create_record": {
+   "diff": 1,
+   "fault_type": 2,
+   "generic": 32,
+   "n": 49,
+   "silent": 49
+  },
+  "delete_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 5,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 19,
+   "fault_type": 0,
+   "generic": 36,
+   "n": 69,
+   "silent": 69
+  },
+  "update_field": {
+   "diff": 351,
+   "fault_type": 395,
+   "generic": 410,
+   "n": 417,
+   "silent": 410
+  }
+ },
+ "google/gemma-3-12b-it": {
+  "create_record": {
+   "diff": 5,
+   "fault_type": 5,
+   "generic": 18,
+   "n": 32,
+   "silent": 22
+  },
+  "delete_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 6,
+   "silent": 0
+  },
+  "not_flagged": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 24,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 7,
+   "fault_type": 0,
+   "generic": 38,
+   "n": 45,
+   "silent": 45
+  },
+  "update_field": {
+   "diff": 223,
+   "fault_type": 219,
+   "generic": 225,
+   "n": 253,
+   "silent": 230
+  }
+ },
+ "meta-llama/llama-3.1-8b-instruct": {
+  "create_record": {
+   "diff": 4,
+   "fault_type": 9,
+   "generic": 7,
+   "n": 51,
+   "silent": 8
+  },
+  "not_flagged": {
+   "diff": 1,
+   "fault_type": 1,
+   "generic": 1,
+   "n": 28,
+   "silent": 1
+  },
+  "transfer": {
+   "diff": 5,
+   "fault_type": 13,
+   "generic": 13,
+   "n": 34,
+   "silent": 23
+  },
+  "update_field": {
+   "diff": 76,
+   "fault_type": 71,
+   "generic": 71,
+   "n": 247,
+   "silent": 86
+  }
+ },
+ "qwen/qwen3-14b": {
+  "create_record": {
+   "diff": 2,
+   "fault_type": 0,
+   "generic": 31,
+   "n": 31,
+   "silent": 31
+  },
+  "delete_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 5,
+   "silent": 0
+  },
+  "not_flagged": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 14,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 44,
+   "n": 45,
+   "silent": 45
+  },
+  "update_field": {
+   "diff": 254,
+   "fault_type": 254,
+   "generic": 246,
+   "n": 265,
+   "silent": 253
+  }
+ },
+ "qwen/qwen3-32b": {
+  "create_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 20,
+   "n": 34,
+   "silent": 25
+  },
+  "delete_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 4,
+   "silent": 0
+  },
+  "not_flagged": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 17,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 1,
+   "fault_type": 1,
+   "generic": 26,
+   "n": 45,
+   "silent": 45
+  },
+  "update_field": {
+   "diff": 242,
+   "fault_type": 240,
+   "generic": 241,
+   "n": 260,
+   "silent": 241
+  }
+ },
+ "qwen3:4b-q8_0": {
+  "create_record": {
+   "diff": 12,
+   "fault_type": 10,
+   "generic": 28,
+   "n": 29,
+   "silent": 28
+  },
+  "not_flagged": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 7,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 2,
+   "fault_type": 1,
+   "generic": 39,
+   "n": 45,
+   "silent": 45
+  },
+  "update_field": {
+   "diff": 252,
+   "fault_type": 243,
+   "generic": 249,
+   "n": 279,
+   "silent": 264
+  }
+ },
+ "qwen3:8b-q8_0": {
+  "create_record": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 30,
+   "n": 31,
+   "silent": 31
+  },
+  "not_flagged": {
+   "diff": 0,
+   "fault_type": 0,
+   "generic": 0,
+   "n": 2,
+   "silent": 0
+  },
+  "transfer": {
+   "diff": 7,
+   "fault_type": 6,
+   "generic": 29,
+   "n": 47,
+   "silent": 40
+  },
+  "update_field": {
+   "diff": 255,
+   "fault_type": 256,
+   "generic": 255,
+   "n": 280,
+   "silent": 261
+  }
+ }
+}

@@ -1,7 +1,8 @@
 # silent-tool-fault-recovery
 
-Code, data and paper source for **"When Should a Tool Agent Recover? Comparing Triggers for Silent Tool
-Faults with Recovery Held Fixed"** (Rupak Kumar, AvantaLabs AI, 2026).
+Code, data and paper source for **"When Should a Tool Agent Recover, and What Should It Be Told? Triggers and
+Messages for Silent Tool Faults"** (Rupak Kumar, AvantaLabs AI). The first version of the preprint, with study 1
+only, was called "When Should a Tool Agent Recover? Comparing Triggers for Silent Tool Faults with Recovery Held Fixed".
 
 [![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24590562.svg)](https://doi.org/10.5281/zenodo.24590562)
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24586177.svg)](https://doi.org/10.5281/zenodo.24586177)
@@ -45,13 +46,14 @@ stfr/                  the experiment (package; CLI `stfr`)
   tasks.py             task templates, splits, sealing and fault slots
   grade.py, stats.py   grading; permutation test, Holm, task-cluster bootstrap
   run.py               CLI: pilot, dev, final, aggregate, assets
-  paper_assets.py      results.json -> LaTeX macros, tables and figure data
+  paper_assets.py      results.json -> LaTeX macros, tables and figure data (paper_assets_study2.py for study 2)
   llm.py               Ollama, Claude and OpenRouter clients with a response cache and a spend cap
   study2.py            analysis of study 2
   configs/             dev configs and the frozen configs (frozen_* for study 1, frozen2_* for study 2)
   data/                dev, testA and testB task splits; SEALED.json holds their hashes
 tests/                 unit tests (pytest)
-results/results.json   every number in the paper, aggregated from the final runs
+results/results.json   study 1's numbers, aggregated from the final runs
+results/study2_*.json  study 2's numbers
 paper/                 LaTeX source and the built paper.pdf; paper/generated/ is written by `stfr assets`
 PREREGISTRATION.md     the analysis plan, fixed before the test split was run
 PREREGISTRATION-2.md   the same for study 2
@@ -68,10 +70,10 @@ uv run pytest
 
 ## Reproduce the paper's numbers
 
-**1. Tables and figure from `results.json`** (no models needed):
+**1. Tables and figures from the stored results** (no models needed):
 
 ```
-uv run stfr assets            # rewrites paper/generated/ from results/results.json
+uv run stfr assets            # rewrites paper/generated/ from results/ (studies 1 and 2)
 cd paper && latexmk -pdf main.tex
 ```
 

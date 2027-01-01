@@ -197,3 +197,6 @@ The full analysis of all eight runs is `results/study2_results.json`, made with 
 
 - **S1.** Success with `generic` on writes is 3.1 / 18.7 / 4.4 / 23.0 for 4B / 8B / 14B / 32B. Both steps within one environment rise: 4B to 8B +15.6 [10.2, 21.2], 14B to 32B +18.6 [13.8, 23.6]. The line is not monotonic: 14B is below 8B, and that step crosses environments
 - **S2.** The gain of `fault_type` over `generic` is 35.4 / 25.6 / 40.7 / 18.3. Both steps fall under the main score: -9.7 [-17.0, -1.7] and -22.4 [-27.5, -17.2]. Under the strict score 4B to 8B rises instead (+14.2 [8.0, 20.8]) and the slope changes sign, so by our rule the abstract makes no claim from S2. 14B to 32B falls under both scores
+
+# Post hoc: where false alarms do harm
+Not pre-registered, done on 2027-01-01 after all results were known. `results/study2_false_alarms.py` splits the delayed writes by the tool of the first flagged call and writes `results/study2_false_alarms.json`. With Qwen3 8B, `silent` to `diff` goes from 261 to 255 of 280 on field updates, and from 71 to 7 of 78 on transfers and creates.

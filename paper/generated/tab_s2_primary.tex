@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+& Comparison & Diff. & 95\% CI & Holm $p$ & Strict & Supported \\
+\midrule
+M1 & type $-$ generic, writes & \RTwoQwenEightMOneDiff & [\RTwoQwenEightMOneCiLo, \RTwoQwenEightMOneCiHi] & \RTwoQwenEightMOneHolmP & \RTwoQwenEightMOneStrict & yes \\
+M2 & difference $-$ generic, writes & \RTwoQwenEightMTwoDiff & [\RTwoQwenEightMTwoCiLo, \RTwoQwenEightMTwoCiHi] & \RTwoQwenEightMTwoHolmP & \RTwoQwenEightMTwoStrict & yes \\
+M3 & difference $-$ type, writes & \RTwoQwenEightMThreeDiff & [\RTwoQwenEightMThreeCiLo, \RTwoQwenEightMThreeCiHi] & \RTwoQwenEightMThreeHolmP & \RTwoQwenEightMThreeStrict & yes \\
+M4 & difference $-$ silent, delayed & \RTwoQwenEightMFourDiff & [\RTwoQwenEightMFourCiLo, \RTwoQwenEightMFourCiHi] & \RTwoQwenEightMFourHolmP & \RTwoQwenEightMFourStrict & yes \\
+\addlinespace
+P1 & read-back $-$ contract, writes & \RTwoQwenEightPOneDiff & [\RTwoQwenEightPOneCiLo, \RTwoQwenEightPOneCiHi] & \RTwoQwenEightPOneHolmP & \RTwoQwenEightPOneStrict & yes \\
+P2 & contract $-$ never, wrong reads & \RTwoQwenEightPTwoDiff & [\RTwoQwenEightPTwoCiLo, \RTwoQwenEightPTwoCiHi] & \RTwoQwenEightPTwoHolmP & \RTwoQwenEightPTwoStrict & no \\
+P3 & both $-$ never, all faults & \RTwoQwenEightPThreeDiff & [\RTwoQwenEightPThreeCiLo, \RTwoQwenEightPThreeCiHi] & \RTwoQwenEightPThreeHolmP & \RTwoQwenEightPThreeStrict & no \\
+\addlinespace
+S1 & generic success, per size step & \RTwoSOneDiff & [\RTwoSOneCiLo, \RTwoSOneCiHi] & \RTwoSOneHolmP & \RTwoSOneStrict & yes \\
+S2 & gain of type, per size step & \RTwoSTwoDiff & [\RTwoSTwoCiLo, \RTwoSTwoCiHi] & \RTwoSTwoHolmP & \RTwoSTwoStrict & no \\
+\bottomrule
+\end{tabular}

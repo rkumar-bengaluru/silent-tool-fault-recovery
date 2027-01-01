@@ -3,8 +3,8 @@
 of orders, items and accounts. It reads with \texttt{get\_record} and \texttt{list\_records} and
 writes with \texttt{update\_field}, \texttt{transfer}, \texttt{create\_record} and
 \texttt{delete\_record}. Write tools echo their effect: an update returns the record after the write
-and a transfer returns both balances. Tasks come from six templates (for example, cancel an order and
-restock its items, or move money between accounts), each instantiated ten times in each test split and five times in the development split. A task
+and a transfer returns both balances. Tasks come from templates (for example, cancel an order and
+restock its items, or move money between accounts): six in Study 1 and 18 in Study 2, each instantiated ten times per test split. A task
 succeeds only if the agent declares it done, every goal holds in the final state, and nothing else
 changed. No language model judges success.
 
@@ -24,12 +24,13 @@ trajectory and whether the fault fires at all can differ between arms (Section~\
 \emph{loud}, which returns an error;
 three silent write faults that return the echo a correct write would return, namely \emph{drop},
 which does not apply the write, \emph{wrong}, which writes the value to a different field of the
-record, and \emph{partial}, which applies only the debit of a transfer or only the first half of a
+record (as well as not writing the requested one), and \emph{partial}, which applies only the debit of a transfer or only the first half of a
 new record's fields;
 \emph{read}, which corrupts one field of a returned record, with an implausible value (a negative
 number or an invalid order status) in a little under half of the episodes and a plausible one otherwise;
 and \emph{delayed}, which applies the write but hides it from reads for two further calls. Delayed
-exposes false alarms, since there is nothing to repair.
+exposes false alarms, since there is nothing to repair. An agent that re-reads at once also sees the old
+record, which seems to confirm the alarm.
 
 \paragraph{Triggers.} After each tool call a trigger decides whether to flag it. \texttt{never} and
 \texttt{always} are the bounds; \texttt{on\_error} fires on tool errors and \texttt{on\_uncertainty}
@@ -46,11 +47,19 @@ a path that the wrong-read fault does not corrupt and that does not count toward
 that still sees delayed visibility. This is an idealised read-back: a deployed one would need its own
 expected-effect model. \texttt{readback\_contract} fires if either does.
 
-\paragraph{Responses.} A flag injects one fixed message, whatever the trigger:
+\paragraph{Messages.} After a flag, the agent continues with one message:
 \begin{quote}\small
-NOTICE\@: a check flagged a possible problem with step $k$ (\emph{tool}). Its result may not match the
-real state. Decide how to continue: you may re-read state, re-issue the call, or change your plan.
+NOTICE\@: a check flagged a possible problem with step $k$ (\emph{tool}). \emph{Information.} Decide how to continue: you may re-read state, re-issue the call, or change your plan.
 \end{quote}
-The agent never sees what the check found. Under \emph{recover} the agent continues with this
-message; under \emph{abstain} the episode ends and counts as a failure. All seven triggers are run with
-recover, and the contract and read-back triggers also with abstain, giving nine arms.
+Only the \emph{information} sentence varies, in four conditions:
+\begin{itemize}
+  \item \texttt{silent}: no message at all.
+  \item \texttt{generic}: ``Its result may not match the real state.'' This is the only message in Study 1.
+  \item \texttt{type}: ``The write appears not to have been applied'', ``\ldots{} to have been applied only in
+        part'' or ``\ldots{} to have been applied to the wrong field''.
+  \item \texttt{difference}: the expected and the actual values, for example ``Reading back the state found:
+        inventory/i1/price should be 20 but is 40; inventory/i1/stock should be 40 but is 17.''
+\end{itemize}
+The type and the difference are computed from what read-back found, never from the injected label. A delayed write
+therefore gets a realistic but wrong message, usually that it was not applied. Study 1 also runs \emph{abstain}, where a flag ends the episode
+and counts as a failure.

@@ -16,7 +16,7 @@ import httpx
 
 from stfr.llm import BudgetExceeded, Cache, ClaudeChat, CostTracker, ModelUnavailable, OllamaChat, OpenRouterChat
 
-from . import paper_assets
+from . import paper_assets, paper_assets_study2
 from .agent import MESSAGES, run_episode
 from .faults import Fault
 from .grade import grade
@@ -135,6 +135,7 @@ def main(argv=None, chat_factory=None, git_status=None) -> int:
         if paper_assets.tests_hash(res["tests"]) != paper_assets.FROZEN_HASH:
             return refuse("results.json tests block does not match the frozen hash")
         paper_assets.write_assets(res, ROOT / "paper" / "generated")
+        paper_assets_study2.write_assets(ROOT / "results", ROOT / "paper" / "generated")
         return 0
 
     if a.results is not None:  # a different results dir would mean a new lock and a fresh $0 cost.json

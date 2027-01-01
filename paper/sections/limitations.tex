@@ -1,21 +1,22 @@
 \section{Limitations}\label{sec:limitations}
-The service is a mock with six task templates and ten instances of each per test split, so the tasks are
-not independent and the effects are tied to these templates; we cluster by task but do not model the
-template, and a small effect such as P2's is absent in some templates. Only
-Qwen3-8B carries confirmatory tests; Haiku was run with a single seed. The read-back is idealised: it
-knows the true state before each write and the expected effect of every tool (Section~\ref{sec:method}).
-The implausible variant of the wrong-read fault was added during development so that the contract had a
-class of faults it could see; it is reported separately. Five further issues come from our own review of
-the experiment. First, the grader counts every flag that is not on the faulted call as a false flag,
-so the contract's correct flags on later re-reads of a corrupted record are counted as false; the
-NOTICE wording is shared by all triggers and is not tuned to any of them. Second, the faulted call and
-the fault's random draws come from the same seeded generator, so they are correlated within a (task,
-fault, seed) triple; every arm still uses the same slot. Third, Qwen3-4B often fails to produce a
-parseable reply, which depresses all its arms. Fourth, a fault only fires if the agent reaches an
-eligible call, and arms change how often it does: on Qwen3-8B the wrong-read fault fired in a share
-\RExpQwenEightAppliedNeverRead{} of \texttt{never} episodes but \RExpQwenEightAppliedAlwaysRead{} of
-\texttt{always} episodes. Fifth, the step budget may cap repair: \RExpQwenEightStatusBudgetExhausted{}
-Qwen3-8B and \RExpQwenFourStatusBudgetExhausted{} Qwen3-4B episodes end on it, and we did not test
-whether a larger budget lets the small models repair wrong and partial writes. The uncertainty
-threshold was chosen by rescoring development runs, where it would have fired far less often than it
-did on the test split; we report it as run rather than tune it on the test split.
+\paragraph{Realism.} The service is a mock with six tools, and the faults are injected. The test split has new tasks from the
+same templates as the practice split, so it tests new instances and not new kinds of task. The read-back is idealised: it knows
+the true state before each write and the expected effect of every tool (Section~\ref{sec:method}). A real check would make other mistakes than ours, whose false alarms on
+writes come from delay, apart from transfers of an account to itself, which it also flags.
+
+\paragraph{Messages.} Length goes with content: the notices average 197, 205 and 249 characters for generic, type and
+difference on the practice split, so the effect of more information cannot be fully separated from that of a longer message. Each condition has one
+wording. Delayed writes become visible after two further calls; other delays may give other results.
+
+\paragraph{Models.} Only Qwen3 8B carries confirmatory tests on messages. The size ladder has two environments, so S1 describes these
+four runs and is not an estimate of a pure effect of size. Haiku and Gemini are the small models of their families, and we claim
+nothing about the largest closed models. Haiku takes no seed, so its three runs are repeats.
+
+\paragraph{Scores.} Several results depend on how a wrong-format ending is counted. We report both scores and draw no conclusion
+where their signs differ, but on Qwen3 4B the two scores differ a great deal. Partial writes exist in 8 of 18 templates, and in two of
+six in Study 1, so results on them rest on few kinds of task.
+
+\paragraph{Study 1 repeated.} P1--P3 in Study 2 are not an exact repeat: the weights are 8-bit instead of 4-bit, the templates are new and the
+finishing rule changed. In Study 1 itself Haiku has one seed, the task is the unit of analysis although tasks share
+templates, and the uncertainty threshold, chosen on development runs, fired far more often on the test split. In both studies a
+fault only fires if the agent reaches an eligible call.

@@ -1,129 +1,121 @@
-\section{Results}\label{sec:results}
+\section{Study 2: what to tell the agent}\label{sec:results}
 \begin{table}[t]
 \centering\small
-\input{generated/tab_primary}
-\caption{Pre-registered primary tests on Qwen3-8B with recover. P1: \texttt{on\_readback} minus
-\texttt{on\_contract} on the three silent write faults (\RPOneNPairs{} pairs); P2:
-\texttt{on\_contract} minus \texttt{never} on wrong reads (\RPTwoNPairs{} pairs); P3:
-\texttt{readback\_contract} minus \texttt{never} over all seven faults (\RPThreeNPairs{} pairs). Diff.\
-is the mean of per-task differences in success; the confidence interval resamples tasks; $p$ is the
-sign-flip permutation test and Holm $p$ corrects it across P1--P3. Rescue/harm count (task, fault,
-seed) pairs where only the first or only the second arm succeeded.}\label{tab:primary}
+\resizebox{\textwidth}{!}{\input{generated/tab_s2_primary}}
+\caption{The nine pre-registered primary tests of Study 2. M and P are on Qwen3 8B, S on the Qwen3 size
+ladder. Diff.\ is the mean over 18 templates of the difference in success; the interval resamples templates; Holm
+correction is within each family. ``Strict'' is the same difference when a wrong-format ending counts as a
+failure. ``Supported'' is the rule fixed in advance: Holm $p<0.05$ and the same sign under the strict
+score.}\label{tab:s2primary}
 \end{table}
 
-\paragraph{Primary tests.} Table~\ref{tab:primary} gives the confirmatory results. Read-back beats
-the contract on silent write faults (P1: \RPOneDiff{}, interval [\RPOneCiLo{}, \RPOneCiHi{}], Holm $p$
-\RPOneHolmP{}). Since the contract cannot flag these faults at the faulted call, on them it behaves
-like \texttt{never}, and P1 measures what one flag on the faulted write is worth. Descriptively (the per-fault split was
-pre-registered as a breakdown, not a test), almost the whole
-effect comes from dropped writes (\RPOneDropDiff{}); on wrong and partial writes the differences are
-\RPOneWrongDiff{} and \RPOnePartialDiff{}. P2 is not significant: the contract raises success on wrong
-reads by \RPTwoDiff{} (Holm $p$ \RPTwoHolmP{}). Its interval [\RPTwoCiLo{}, \RPTwoCiHi{}] excludes
-zero, so the test is inconclusive rather than evidence of no effect; the wrong-read fault fired in only
-a share \RExpQwenEightAppliedContractRead{} of contract episodes, which dilutes it. Combining both checks
-beats never recovering when averaged over all faults (P3: \RPThreeDiff{}, Holm $p$ \RPThreeHolmP{}), at
-a cost on delayed writes, where it harms \RPThreeDelayedHarmTotal{} pairs that \texttt{never} solved.
+\paragraph{More specific messages repair more writes.} Table~\ref{tab:s2primary} gives the primary tests. Naming
+the fault type raises success on silent write faults by \RTwoQwenEightMOneDiff{} over the generic notice (M1),
+and giving the difference raises it by \RTwoQwenEightMTwoDiff{} (M2), both with Holm $p$
+\RTwoQwenEightMOneHolmP{}. The difference beats the type by \RTwoQwenEightMThreeDiff{} (M3, Holm $p$
+\RTwoQwenEightMThreeHolmP{}). The gains come from different faults (Table~\ref{tab:s2messages}):
+\begin{itemize}
+  \item \emph{Dropped writes.} The type is enough. It raises success by \RTwoQwenEightMOneDrop{}
+        [\RTwoQwenEightMOneDropCiLo{}, \RTwoQwenEightMOneDropCiHi{}], and the difference adds nothing to it
+        (\RTwoQwenEightMThreeDrop{} [\RTwoQwenEightMThreeDropCiLo{}, \RTwoQwenEightMThreeDropCiHi{}]).
+  \item \emph{Wrong-field writes.} The type helps little (\RTwoQwenEightMOneWrong{}). The difference, which shows the
+        overwritten value, raises success by \RTwoQwenEightMTwoWrong{}. All of M3 comes from here
+        (\RTwoQwenEightMThreeWrong{} [\RTwoQwenEightMThreeWrongCiLo{}, \RTwoQwenEightMThreeWrongCiHi{}]).
+  \item \emph{Partial writes.} No message helps: at most \RTwoQwenEightPartialDiff{} of \RTwoQwenEightPartialN{}
+        episodes succeed. With the difference, the agent sends the flagged call again in
+        \RTwoQwenEightPartialDiffResent{} of them, and sending a half-applied transfer again debits the
+        account twice.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\input{generated/tab_s2_messages}
+\caption{Qwen3 8B: episodes that succeed, and episodes in which the agent sends the flagged call again
+unchanged, by fault and message. All arms share the same trigger and the same faults. On \emph{delayed} the flag is
+a false alarm.}\label{tab:s2messages}
+\end{table}
+
+\paragraph{The same messages do harm when the alarm is false.} A delayed write is correct but not yet visible,
+so read-back flags it although nothing needs repair. With the difference message, success on these episodes
+changes by \RTwoQwenEightMFourDiff{} against silence (M4, Holm $p$ \RTwoQwenEightMFourHolmP{}). That is the total
+harm of a detailed false alarm. The part due to detail is secondary and was given no test: against the
+generic notice, success changes by \RTwoQwenEightDThreeDiff{} [\RTwoQwenEightDThreeCiLo{}, \RTwoQwenEightDThreeCiHi{}]
+with the type and by the same \RTwoQwenEightDFourDiff{} [\RTwoQwenEightDFourCiLo{}, \RTwoQwenEightDFourCiHi{}] with the difference. For the
+generic false alarm against silence the change is \RTwoQwenEightDOneDiff{} [\RTwoQwenEightDOneCiLo{}, \RTwoQwenEightDOneCiHi{}].
+
+\paragraph{Where false alarms hurt (post hoc).} This split was not pre-registered. The generic notice makes
+Qwen3 8B send the delayed write again in \RTwoQwenEightDelayedGenericResent{} of \RTwoQwenEightDelayedFlagged{}
+flagged episodes, the type in \RTwoQwenEightDelayedTypeResent{} and the difference in
+\RTwoQwenEightDelayedDiffResent{}. Setting a field to the same value twice is harmless, while a repeated transfer or create
+changes the state again, and the harm falls accordingly. On field updates, success goes from
+\RTwoQwenEightUpdateSilent{} with silence to \RTwoQwenEightUpdateDiff{} of \RTwoQwenEightUpdateN{} with the
+difference. On transfers and creates it goes from \RTwoQwenEightRepeatSilent{} to \RTwoQwenEightRepeatDiff{} of
+\RTwoQwenEightRepeatN{}. On every other model, too, most of the harm is on
+transfers and creates. Gemini also loses many field updates (Table~\ref{tab:s2alarms}).
 
 \begin{figure}[t]
 \centering
-\pgfplotsset{xmin=0, xmax=1, enlarge y limits=0.06, legend columns=4}
-\pgfplotsset{onlymodel/.style={y filter/.code={\edef\tempa{\thisrow{model}}%
-  \ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}},
-  every axis/.append style={xbar, bar width=3pt, width=0.37\textwidth, height=6.4cm,
-  symbolic y coords={Never,Always,OnError,OnUnc,Contract,Readback,Both}, ytick=data,
-  xlabel={success rate}, xlabel style={font=\scriptsize},
-  y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize}, title style={font=\small}},
-  every axis plot/.append style={draw=black, line width=0.2pt}}
-\newcommand{\faultbars}{%
-  \addplot[fill=darkgray] table[y=arm, x=drop, onlymodel]{generated/fig_success.dat};
-  \addplot[fill=gray] table[y=arm, x=wrong, onlymodel]{generated/fig_success.dat};
-  \addplot[fill=lightgray] table[y=arm, x=partial, onlymodel]{generated/fig_success.dat};
-  \addplot[fill=white] table[y=arm, x=read, onlymodel]{generated/fig_success.dat};}
-\def\tempb{QwenFour}%
-\begin{tikzpicture}\begin{axis}[title={Qwen3-4B}, legend to name=faultlegend,
-  legend style={font=\small}]
-\faultbars
-\legend{silent drop, silent wrong, silent partial, silent read}
-\end{axis}\end{tikzpicture}%
-\def\tempb{QwenEight}%
-\begin{tikzpicture}\begin{axis}[title={Qwen3-8B}, yticklabels={}]
-\faultbars
-\end{axis}\end{tikzpicture}%
-\def\tempb{Haiku}%
-\begin{tikzpicture}\begin{axis}[title={Haiku}, yticklabels={}]
-\faultbars
+\pgfplotsset{s2/.style={width=0.48\textwidth, height=5.4cm, ymin=0, ymax=1, xmin=-0.15, xmax=3.15,
+  xtick={0,1,2,3}, xticklabels={silent, generic, type, difference}, axis lines=left, ymajorgrids,
+  major grid style={line width=0.2pt, draw=black!12}, tick label style={font=\scriptsize},
+  title style={font=\small}, ylabel style={font=\scriptsize}},
+  only/.style={x filter/.code={\edef\tempa{\thisrow{model}}\edef\tempb{#1}\ifx\tempa\tempb\else\def\pgfmathresult{}\fi}}}
+\newcommand{\stwolines}[1]{%
+  \pgfplotsinvokeforeach{QwenFour,QwenFourteen,QwenThirtyTwo,Llama,Gemma,Haiku,Gemini}{%
+    \addplot[draw=black!35, line width=0.7pt, mark=none, only=##1] table[x=x, y=#1]{generated/fig_s2_messages.dat};}%
+  \addplot[draw=black, line width=1.6pt, mark=*, mark size=2.2pt, only=QwenEight] table[x=x, y=#1]{generated/fig_s2_messages.dat};}
+\begin{tikzpicture}\begin{axis}[s2, title={Real faults: silent writes}, ylabel={success rate}]
+\stwolines{repaired}
+\end{axis}\end{tikzpicture}\hfill
+\begin{tikzpicture}\begin{axis}[s2, title={False alarms: delayed writes}]
+\stwolines{delayed}
 \end{axis}\end{tikzpicture}
-
-\pgfplotslegendfromname{faultlegend}
-\caption{Success rate on the four silent faults for each trigger with recover. Each bar is one
-(model, fault, arm) cell of \RQwenEightDropReadbackN{} episodes for the Qwen models
-(\RQwenEightPartialReadbackN{} on partial) and \RHaikuDropReadbackN{} for Haiku
-(\RHaikuPartialReadbackN{} on partial). Full tables for all faults and arms are in
-Appendix~\ref{app:tables}.}\label{fig:success}
+\caption{The trade-off. More specific messages repair more silent write faults (left) and lose more correct work
+when the alarm is false (right). Black: Qwen3 8B, the primary model. Grey: the seven other models, listed in
+Table~\ref{tab:s2models}. Rates pool all episodes, so they differ slightly from the template means
+used in the tests.}\label{fig:tradeoff}
 \end{figure}
 
-\paragraph{Detection is not repair (exploratory).} Read-back flags silent write faults on every
-model. With abstain, an episode stops at the first flag, so the abstain rate under read-back measures
-how often it flags: on dropped writes \RHaikuDropReadbackAbstainAbstainRate{} for Haiku,
-\RQwenEightDropReadbackAbstainAbstainRate{} for Qwen3-8B and \RQwenFourDropReadbackAbstainAbstainRate{}
-for Qwen3-4B, and on wrong writes \RHaikuWrongReadbackAbstainAbstainRate{},
-\RQwenEightWrongReadbackAbstainAbstainRate{} and \RQwenFourWrongReadbackAbstainAbstainRate{}. What the
-agent does with the same flag under recover differs (Figure~\ref{fig:success}). On dropped writes Haiku
-reaches \RHaikuDropReadbackSuccess{}, Qwen3-8B \RQwenEightDropReadbackSuccess{} and Qwen3-4B only
-\RQwenFourDropReadbackSuccess{}, which is no better than \texttt{on\_uncertainty}
-(\RQwenFourDropOnUncSuccess{}). On wrong writes Haiku reaches \RHaikuWrongReadbackSuccess{} and on
-partial writes \RHaikuPartialReadbackSuccess{}, while Qwen3-8B reaches
-\RQwenEightWrongReadbackSuccess{} and Qwen3-4B \RQwenFourWrongReadbackSuccess{} on wrong writes, the
-same as its \texttt{never} arm. In the episodes we read, the small models re-apply the field they meant
-to write on wrong writes and miss the corrupted sibling field; on partial transfers a retry would debit
-twice. Read-back tells the agent \emph{that} a step went wrong, not \emph{what} went wrong. On
-Qwen3-4B, \RExpQwenFourStatusParseFailure{} of its \RExpQwenFourEpisodes{} episodes end in a parse
-failure, which depresses every arm. Its exploratory P3 difference is \RExpQwenFourPThreeDiff{}
-(interval [\RExpQwenFourPThreeCiLo{}, \RExpQwenFourPThreeCiHi{}]), and \RExpQwenFourPThreeDelayedHarm{}
-of its \RExpQwenFourPThreeHarm{} harmed pairs are delayed writes, where read-back's false alarms lower
-success from \RQwenFourDelayedNeverSuccess{} to \RQwenFourDelayedBothSuccess{}. Uncorrected versions of P1--P3 for all models are in
-Table~\ref{tab:exploratory}.
+\paragraph{The pattern across models (exploratory).} Figure~\ref{fig:tradeoff} and Table~\ref{tab:s2models} show all
+eight models. M1 and M2 are positive and M4 is negative on every one. Llama's M1 and M4 are not
+significant under the strict score, and Llama solves only \RTwoLlamaCleanSilent{} of \RTwoLlamaCleanN{} tasks with no fault at all,
+so its failures are hard to blame on the faults. Two models depart from the primary one. On Haiku the
+difference does \emph{worse} than the type (M3: \RTwoHaikuMThreeDiff{}), mostly on partial writes, where the type
+repairs \RTwoHaikuPartialType{} and the difference \RTwoHaikuPartialDiff{} of \RTwoHaikuPartialN{}. No other model repairs
+more than one in six partial writes. On Gemini the type lowers success on wrong-field writes
+(\RTwoGeminiMOneWrong{}), while the difference raises it (\RTwoGeminiMTwoWrong{}). More detail does not add harm everywhere: on Haiku the
+generic notice already does all of it (difference against generic on delayed writes: \RTwoHaikuDFourDiff{}
+[\RTwoHaikuDFourCiLo{}, \RTwoHaikuDFourCiHi{}]), and on Llama the intervals include zero.
 
-\paragraph{Recover or abstain (exploratory).} Abstaining always scores as a failure here, so recover
-wins on success. What abstain buys is fewer wrong commits, episodes the agent declares done with the
-state wrong: on Qwen3-8B dropped writes the wrong-commit rate is \RQwenEightDropNeverWrongCommit{} under
-\texttt{never}, \RQwenEightDropReadbackWrongCommit{} under read-back with recover and
-\RQwenEightDropReadbackAbstainWrongCommit{} under read-back with abstain, and on wrong writes
-\RQwenEightWrongReadbackWrongCommit{} with recover against \RQwenEightWrongReadbackAbstainWrongCommit{}
-with abstain. Which response is better
-depends on what a wrong commit costs; the pre-registration (H5) treated this comparison as descriptive
-only.
+\begin{table}[t]
+\centering\small
+\input{generated/tab_s2_models}
+\caption{M1--M4 and P1--P3 on all eight models. Only the Qwen3 8B row is confirmatory. $^{*}$: meets the rule of
+Table~\ref{tab:s2primary}, with Holm correction within model and family.}\label{tab:s2models}
+\end{table}
 
-\paragraph{Wrong reads (exploratory).} The contract flags \RExpQwenEightByKindContractImplausibleFlagged{} of the
-\RExpQwenEightByKindContractImplausibleN{} implausible wrong reads on Qwen3-8B and \RExpQwenEightByKindContractPlausibleFlagged{} of
-the \RExpQwenEightByKindContractPlausibleN{} plausible ones. Among the implausible reads, success
-rises from \RExpQwenEightByKindNeverImplausibleSuccess{} episodes under \texttt{never} to
-\RExpQwenEightByKindContractImplausibleSuccess{} under the contract; on Haiku it rises from
-\RExpHaikuByKindNeverImplausibleSuccess{} to \RExpHaikuByKindContractImplausibleSuccess{} of
-\RExpHaikuByKindContractImplausibleN{}. On Qwen3-4B the contract flags
-\RExpQwenFourByKindContractImplausibleFlagged{} of \RExpQwenFourByKindContractImplausibleN{} implausible
-reads, yet success falls from \RExpQwenFourByKindNeverImplausibleSuccess{} to
-\RExpQwenFourByKindContractImplausibleSuccess{}. Read-back cannot see a wrong read, and
-neither checking trigger flags a plausible one; only \texttt{always} and, now and then,
-\texttt{on\_uncertainty} do.
+\paragraph{Model size.} With the generic notice, success on silent write faults is \RTwoSOneQwenFour{},
+\RTwoSOneQwenEight{}, \RTwoSOneQwenFourteen{} and \RTwoSOneQwenThirtyTwo{} for Qwen3 4B, 8B, 14B and 32B. The trend
+is supported (S1: \RTwoSOneDiff{} per step, Holm $p$ \RTwoSOneHolmP{}), and so are both steps within one environment: 4B to 8B
+\RTwoSOneStepSmall{} [\RTwoSOneStepSmallCiLo{}, \RTwoSOneStepSmallCiHi{}] and 14B to 32B \RTwoSOneStepLarge{}
+[\RTwoSOneStepLargeCiLo{}, \RTwoSOneStepLargeCiHi{}]. The rise is not steady. 14B scores below 8B, and since those two ran in
+different environments we cannot say why.
 
-\paragraph{False alarms (exploratory).} On clean and delayed episodes read-back flags a share
-\RExpQwenEightFlagReadback{} of steps on Qwen3-8B, all of them on delayed writes, while the contract
-flags \RExpQwenEightFlagContract{}. \texttt{on\_error} flags \RExpQwenEightFlagOnError{}, on tool errors caused by the agent's own
-calls. With recover this costs Qwen3-8B least (delayed success
-\RQwenEightDelayedReadbackSuccess{} against \RQwenEightDelayedNeverSuccess{} for \texttt{never}), Haiku
-more (\RHaikuDelayedReadbackSuccess{} against \RHaikuDelayedNeverSuccess{}) and Qwen3-4B most
-(\RQwenFourDelayedReadbackSuccess{} against \RQwenFourDelayedNeverSuccess{}); with abstain it is fatal
-(\RQwenEightDelayedReadbackAbstainSuccess{}). Flagging every step cuts both ways: on clean tasks
-\texttt{always} lowers success from \RQwenFourCleanNeverSuccess{} to \RQwenFourCleanAlwaysSuccess{} on
-Qwen3-4B and from \RQwenEightCleanNeverSuccess{} to \RQwenEightCleanAlwaysSuccess{} on Qwen3-8B, but on
-Haiku it raises success on every silent fault, for example from \RHaikuDropNeverSuccess{} to
-\RHaikuDropAlwaysSuccess{} on dropped writes. The uncertainty trigger flags a share
-\RExpQwenEightFlagOnUnc{} of clean and delayed steps on Qwen3-8B, so it does fire, but its flags do
-not follow the faults: success on the silent faults is about that of \texttt{never}
-(Table~\ref{tab:full-qwen8}), and on loud faults it falls from \RQwenEightLoudNeverSuccess{} to
-\RQwenEightLoudOnUncSuccess{}. Of the pre-registered secondary hypotheses, H3 holds descriptively on
-Qwen3-8B (\texttt{readback\_contract} has the highest success over all faults of any arm), and H4 holds
-only in part: \texttt{always} raises the most false flags and both it and \texttt{on\_uncertainty} end
-below \texttt{never} over all faults, but \texttt{on\_uncertainty} raises fewer false flags than
-\texttt{on\_error} or read-back.
+A reader of the first version, drawing on~\cite{woo2026same}, predicted that naming the fault helps smaller models more. Under the
+main score the gain of the type over the generic notice does fall with size (S2: \RTwoSTwoDiff{} per step, Holm $p$
+\RTwoSTwoHolmP{}), in both steps. Under the strict score the trend reverses (\RTwoSTwoStrict{}), because 4B often
+ends in the wrong format after a message. By our rule S2 is therefore not supported: it depends on the finishing
+rule. The step from 14B to 32B falls under both scores (\RTwoSTwoStepLarge{} and \RTwoSTwoStepLargeStrict{}). The gain is also
+not independent of S1. Success with the type varies less across size than success with the generic notice, so the
+gain shrinks largely because the generic notice works better on 32B. Measured against silence, the gain shows no
+clear trend (\RTwoSTwoSilentDiff{} per step [\RTwoSTwoSilentCiLo{}, \RTwoSTwoSilentCiHi{}]).
+
+\paragraph{Does Study 1 repeat?} P1 does: with 18 templates read-back beats the contract on silent writes by
+\RTwoQwenEightPOneDiff{} (Holm $p$ \RTwoQwenEightPOneHolmP{}), again through dropped writes
+(\RTwoQwenEightPOneDrop{}) and not wrong-field ones (\RTwoQwenEightPOneWrong{}). P2 is again not significant
+(\RTwoQwenEightPTwoDiff{}, Holm $p$ \RTwoQwenEightPTwoHolmP{}), which is not evidence of no effect. P3 does not repeat under our rule. The combined check
+gains \RTwoQwenEightPThreeDiff{} under the main score, but \RTwoQwenEightPThreeStrict{} under the strict one, so the
+result depends on the finishing rule. On Haiku, Study 1's observation that adding the contract to read-back
+\emph{lowers} repair appears again with new tasks and three repeats: \RTwoHaikuWrongBoth{} against
+\RTwoHaikuWrongGeneric{} of \RTwoHaikuWrongN{} on wrong-field writes, and \RTwoHaikuPartialBoth{} against
+\RTwoHaikuPartialGeneric{} of \RTwoHaikuPartialN{} on partial writes.
