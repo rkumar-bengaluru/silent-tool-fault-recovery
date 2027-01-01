@@ -4,7 +4,7 @@
 comparisons. Without a message the agent never learns of the flag, so \texttt{never} and \texttt{silent} give the same
 episodes by construction. They are not independent samples.
 
-\paragraph{Models.} The confirmatory model is Qwen3 8B. A size ladder adds Qwen3 4B, 14B and 32B, and Llama 3.1 8B,
+\paragraph{Models.} The confirmatory model is Qwen3 8B. A size ladder adds Qwen3 4B, 14B and 32B (not the 30B, a mixture-of-experts model), and Llama 3.1 8B,
 Gemma 3 12B, Claude Haiku 5.5 and Gemini 3.1 Flash-Lite add other families. 4B and 8B run on a Mac through
 Ollama and the rest through OpenRouter, each locked to one provider. The Qwen and Llama models use 8-bit weights and Gemma 16-bit.
 \textbf{The ladder therefore has two environments}, and no model runs in both, so only the steps from 4B to 8B and from 14B to 32B

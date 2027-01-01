@@ -1,4 +1,4 @@
-# Study 2 backlog: five suggestions from a reader of the preprint
+# Study 2 backlog: five extensions of the preprint
 
 All five get done, one at a time, in this order. Each item ends with a review before the next starts.
 
@@ -6,9 +6,9 @@ All five get done, one at a time, in this order. Each item ends with a review be
 - Create branch `study-2` from `main` and commit this backlog as `BACKLOG.md`, with a status per item.
 - Study 1 stays frozen: its splits, configs, `results.json` and `PREREGISTRATION.md` don't change.
 
-**What the reader asked for, and what satisfies it** (check this list before each final run and before sending the paper)
-- (1) Trigger held fixed; say nothing, the fault type, or what differs from the expected state: item 2, messages `silent`, `fault_type`, `diff`, plus study 1's `generic`. His prediction is about the *smaller* models, so all four messages also run on 4B.
-- (2) Qwen 4B/8B/14B/30B, does repair scale with capability: item 3. 32B replaces 30B; tell him why.
+**What each extension needs, and what satisfies it** (check this list before each final run and before sending the paper)
+- (1) Trigger held fixed; say nothing, the fault type, or what differs from the expected state: item 2, messages `silent`, `fault_type`, `diff`, plus study 1's `generic`. The prediction is about the *smaller* models, so all four messages also run on 4B.
+- (2) Qwen 4B/8B/14B/30B, does repair scale with capability: item 3. 32B replaces 30B; the paper says why.
 - (3) Gemma or Llama: item 4.
 - (4) A second frontier model with several seeds: item 5, at least 3 seeds, and the same for Haiku.
 - (5) 15-20 templates, so study 1's result is more robust: item 1 has 18. **The final runs must therefore repeat study 1's three primary comparisons**, not only compare messages.
@@ -52,7 +52,7 @@ All five get done, one at a time, in this order. Each item ends with a review be
 **Then, in this order**
 1. Aggregate the final runs and publish the study 2 logs and code on Zenodo.
 2. Update the paper with study 2, citing the new DOIs. Also correct study 1's two Qwen3-4B/8B statements affected by the wrong-format "done" reply (`results/study1_done_slip.md`).
-3. Send the paper to the reader who made the suggestions, for review.
+3. Send the paper for review.
 
 **Decisions**
 - Gemini: 3.1 Flash-Lite through OpenRouter, $25 cap (decided 2026-12-31, before any final result was looked at).
